@@ -1,0 +1,607 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+
+type MegaLink = {
+  label: string;
+  description: string;
+  href: string;
+  external?: boolean;
+};
+
+type MegaColumn = {
+  heading: string;
+  items: MegaLink[];
+};
+
+type NavSection = {
+  label: string;
+  featured: {
+    tag: string;
+    title: string;
+    image: string;
+    href: string;
+  };
+  columns: MegaColumn[];
+};
+
+const NAV_SECTIONS: NavSection[] = [
+  {
+    label: "Solution",
+    featured: {
+      tag: "Solutions",
+      title: "Enterprise-grade Layer-1 rails built for real-world scale.",
+      image: "/images/section-enterprise.jpg",
+      href: "/enterprise",
+    },
+    columns: [
+      {
+        heading: "For",
+        items: [
+          {
+            label: "Enterprises",
+            description: "Production Layer-1 rails with predictable fees",
+            href: "/enterprise",
+          },
+          {
+            label: "Builders",
+            description: "EVM + WASMify smart contract infrastructure",
+            href: "/developers",
+          },
+          {
+            label: "Communities",
+            description: "Fractional validator ownership & governance",
+            href: "/validators",
+          },
+        ],
+      },
+      {
+        heading: "Use cases",
+        items: [
+          {
+            label: "Payments",
+            description: "Fast finality settlement at low cost",
+            href: "/enterprise",
+          },
+          {
+            label: "Tokenization",
+            description: "Real estate & real-world asset issuance",
+            href: "/enterprise",
+          },
+          {
+            label: "Digital Identity",
+            description: "Sub-2s QR on-chain certificate verification",
+            href: "/enterprise",
+          },
+          {
+            label: "Supply Chain",
+            description: "End-to-end provenance and audit trails",
+            href: "/enterprise",
+          },
+          {
+            label: "Gaming",
+            description: "High-throughput in-game assets & ticketing",
+            href: "/enterprise",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Build",
+    featured: {
+      tag: "Build",
+      title: "Deploy with EVM tooling, WASMify, and SARAL.",
+      image: "/images/section-developers.jpg",
+      href: "/developers",
+    },
+    columns: [
+      {
+        heading: "Developer Core",
+        items: [
+          {
+            label: "Developer Hub",
+            description: "RPC endpoints, tooling, and quickstarts",
+            href: "/developers",
+          },
+          {
+            label: "Validators",
+            description: "Fractional nodes & PoSA participation",
+            href: "/validators",
+          },
+          {
+            label: "Documentation",
+            description: "Architecture specs & deployment guides",
+            href: "/developers",
+          },
+        ],
+      },
+      {
+        heading: "Networks",
+        items: [
+          {
+            label: "Testnet",
+            description: "Public sandbox explorer & testing",
+            href: "https://testnet.mstscan.com",
+            external: true,
+          },
+          {
+            label: "Mainnet",
+            description: "Live PoSA production network",
+            href: "/#architecture",
+          },
+          {
+            label: "Explorer",
+            description: "Blockscout-powered MST Scan",
+            href: "https://mstscan.com",
+            external: true,
+          },
+        ],
+      },
+      {
+        heading: "Protocol Stack",
+        items: [
+          {
+            label: "SARAL Protocol",
+            description: "Streamlined enterprise deployment workflow",
+            href: "/#architecture",
+          },
+          {
+            label: "WASMify",
+            description: "WebAssembly runtime alongside EVM",
+            href: "/#architecture",
+          },
+          {
+            label: "FortunX",
+            description: "Non-custodial atomic swap settlement",
+            href: "/enterprise",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Ecosystem",
+    featured: {
+      tag: "Ecosystem",
+      title: "Explore live dApps, validators, and builder grants.",
+      image: "/images/section-validators.jpg",
+      href: "/validators",
+    },
+    columns: [
+      {
+        heading: "Products & dApps",
+        items: [
+          {
+            label: "BridgeKey",
+            description: "Cross-chain asset & identity bridge",
+            href: "/enterprise",
+          },
+          {
+            label: "MST Buddy",
+            description: "Developer & wallet companion",
+            href: "/developers",
+          },
+          {
+            label: "ChainPay",
+            description: "Merchant & enterprise settlement",
+            href: "/enterprise",
+          },
+          {
+            label: "ProofEasy",
+            description: "Instant verifiable credentials",
+            href: "/enterprise",
+          },
+        ],
+      },
+      {
+        heading: "Community",
+        items: [
+          {
+            label: "MST DAO",
+            description: "On-chain stake-backed governance",
+            href: "/validators",
+          },
+          {
+            label: "Ambassadors",
+            description: "Regional builders & ecosystem leads",
+            href: "/validators",
+          },
+          {
+            label: "Grants",
+            description: "Funding for teams shipping on MST",
+            href: "/developers",
+          },
+          {
+            label: "Events",
+            description: "Summits, hackathons & fellowships",
+            href: "/enterprise",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    label: "About",
+    featured: {
+      tag: "About MST",
+      title: "Engineered by Masterstroke Technosoft in Pune.",
+      image: "/images/section-enterprise.jpg",
+      href: "/enterprise#contact",
+    },
+    columns: [
+      {
+        heading: "Organization",
+        items: [
+          {
+            label: "About MST",
+            description: "Engineered by Masterstroke Technosoft",
+            href: "/#architecture",
+          },
+          {
+            label: "Contact",
+            description: "Connect with our enterprise team",
+            href: "/enterprise#contact",
+          },
+        ],
+      },
+      {
+        heading: "Media",
+        items: [
+          {
+            label: "Blog",
+            description: "Engineering notes & ecosystem releases",
+            href: "/enterprise",
+          },
+          {
+            label: "Press",
+            description: "Announcements & media kit",
+            href: "/enterprise",
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [lastMenu, setLastMenu] = useState<string>("Solution");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>("Solution");
+  const headerRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastScrollYRef = useRef(0);
+
+  const handleOpenMenu = (label: string) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setLastMenu(label);
+    setOpenMenu(label);
+  };
+
+  const handleScheduleClose = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = setTimeout(() => {
+      setOpenMenu(null);
+    }, 150);
+  };
+
+  useEffect(() => {
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const prevY = lastScrollYRef.current;
+
+      if (currentY <= 24) {
+        setScrolled(false);
+        setHidden(false);
+      } else {
+        setScrolled(true);
+        if (currentY > prevY + 2) {
+          setHidden(true);
+          setOpenMenu(null);
+        } else if (currentY < prevY - 2) {
+          setHidden(false);
+        }
+      }
+
+      lastScrollYRef.current = currentY;
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const activeSection =
+    NAV_SECTIONS.find((s) => s.label === (openMenu ?? lastMenu)) ?? NAV_SECTIONS[0];
+  const isMenuOpen = openMenu !== null;
+
+  return (
+    <header
+      ref={headerRef}
+      className={`fixed top-0 inset-x-0 z-50 pointer-events-none transition-all duration-300 ease-out ${
+        hidden && !mobileOpen
+          ? "-translate-y-full opacity-0"
+          : "translate-y-0 opacity-100"
+      }`}
+      onMouseLeave={handleScheduleClose}
+    >
+      {/* Top Bar: Transparent at top -> Full-Pill Frosted Glass Container on scroll */}
+      <div
+        className={`transition-all duration-300 ease-out mx-auto ${
+          hidden && !mobileOpen ? "pointer-events-none" : "pointer-events-auto"
+        } ${
+          scrolled
+            ? "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-[#1E252B]/65 backdrop-blur-xl border border-white/25 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
+            : "w-full px-6 lg:px-12 mt-0 rounded-none bg-transparent border border-transparent"
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between transition-all duration-300 ${
+            scrolled ? "h-14" : "h-16"
+          }`}
+        >
+          {/* Brand Logo */}
+          <Link
+            href="/"
+            className="flex items-center focus-visible:outline-2 focus-visible:outline-[#e22b35]"
+            aria-label="MST Blockchain Home"
+          >
+            <img
+              src="/images/assets/mst_logo.png"
+              alt="MST Blockchain"
+              className={`w-auto object-contain transition-all duration-300 ${
+                scrolled ? "h-10" : "h-10 sm:h-12"
+              }`}
+            />
+          </Link>
+
+          {/* Center: Quiet, Crisp Editorial Nav Links (Uppercase, no chevrons/icons) */}
+          <nav className="hidden lg:flex items-center gap-9" aria-label="Main">
+            {NAV_SECTIONS.map((section) => {
+              const isActive = openMenu === section.label;
+              const hasActive = openMenu !== null;
+
+              return (
+                <button
+                  key={section.label}
+                  type="button"
+                  onMouseEnter={() => handleOpenMenu(section.label)}
+                  onClick={() =>
+                    isActive ? setOpenMenu(null) : handleOpenMenu(section.label)
+                  }
+                  className={`py-2 text-[12px] leading-[18px] tracking-[0.08em] uppercase font-semibold transition-all duration-150 cursor-pointer ${
+                    isActive
+                      ? "text-[#ffffff] font-bold scale-105"
+                      : hasActive
+                        ? "text-[#9AA3A6] hover:text-[#ffffff]"
+                        : "text-[#c6cccd] hover:text-[#ffffff] hover:font-bold hover:scale-105"
+                  }`}
+                  aria-expanded={isActive}
+                >
+                  {section.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right: Pill-Shaped Red CTA */}
+          <div className="hidden lg:flex items-center">
+            <Link
+              href="/developers"
+              className="bg-[#e22b35] hover:bg-[#d6202b] text-[#ffffff] px-6 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] transition-colors"
+            >
+              Start Building
+            </Link>
+          </div>
+
+          {/* Mobile Menu Trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="lg:hidden p-2 text-[#ffffff] border border-[#374151] bg-[#131314] rounded-[4px]"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Frosted Glass Mega-Menu Panel — Smooth Open/Close & Seamless Tab Switching */}
+      <div
+        className={`hidden lg:block mx-auto max-w-5xl pt-2 px-4 transition-all duration-250 ease-out origin-top ${
+          isMenuOpen
+            ? "pointer-events-auto opacity-100 translate-y-0 scale-100"
+            : "pointer-events-none opacity-0 -translate-y-2 scale-[0.98]"
+        }`}
+        onMouseEnter={() => handleOpenMenu(activeSection.label)}
+        onMouseLeave={handleScheduleClose}
+        aria-hidden={!isMenuOpen}
+      >
+        <div className="bg-[#1E252B]/65 backdrop-blur-xl border border-white/25 rounded-[16px] shadow-[0_16px_48px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div
+            key={activeSection.label}
+            className="grid grid-cols-12"
+            style={{ animation: "fade-emerge 220ms ease-out both" }}
+          >
+            {/* Left-Hand Real Photo Column */}
+            <Link
+              href={activeSection.featured.href}
+              onClick={() => setOpenMenu(null)}
+              className="group col-span-4 relative min-h-[300px] border-r border-white/15 overflow-hidden flex flex-col justify-end p-6"
+            >
+              <img
+                src={activeSection.featured.image}
+                alt={activeSection.featured.tag}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#131314]/90 via-[#131314]/50 to-[#131314]/20"
+              />
+              <div className="relative z-10 flex flex-col gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#e22b35]">
+                  {activeSection.featured.tag}
+                </span>
+                <p className="text-[16px] font-bold leading-snug text-[#ffffff]">
+                  {activeSection.featured.title}
+                </p>
+                <span className="mt-1 text-[12px] font-medium text-[#c6cccd] group-hover:text-[#ffffff] inline-flex items-center gap-1 transition-colors">
+                  Explore <ArrowUpRight className="w-3.5 h-3.5 text-[#e22b35]" />
+                </span>
+              </div>
+            </Link>
+
+            {/* Right-Hand Hairline-Divided Navigation Columns */}
+            <div
+              className={`col-span-8 grid divide-x divide-white/15 ${
+                activeSection.columns.length === 3
+                  ? "grid-cols-3"
+                  : "grid-cols-2"
+              }`}
+            >
+              {activeSection.columns.map((col) => (
+                <div key={col.heading} className="p-7 flex flex-col gap-5">
+                  <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#c6cccd]">
+                    {col.heading}
+                  </span>
+
+                  <ul className="flex flex-col gap-3.5">
+                    {col.items.map((item) => (
+                      <li key={item.label}>
+                        {item.external ? (
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setOpenMenu(null)}
+                            className="group block"
+                          >
+                            <div className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[#e5e7eb] group-hover:text-[17px] group-hover:font-bold group-hover:text-[#ffffff] transition-all duration-150">
+                              <span>{item.label}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5 text-[#c6cccd] group-hover:text-[#e22b35]" />
+                            </div>
+                            <p className="text-[12px] text-[#c6cccd]/80 mt-0.5 leading-snug">
+                              {item.description}
+                            </p>
+                          </a>
+                        ) : (
+                          <Link
+                            href={item.href}
+                            onClick={() => setOpenMenu(null)}
+                            className="group block"
+                          >
+                            <div className="text-[15px] font-medium text-[#e5e7eb] group-hover:text-[17px] group-hover:font-bold group-hover:text-[#ffffff] transition-all duration-150">
+                              {item.label}
+                            </div>
+                            <p className="text-[12px] text-[#c6cccd]/80 mt-0.5 leading-snug">
+                              {item.description}
+                            </p>
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Full-Screen Drawer */}
+      {mobileOpen && (
+        <div className="pointer-events-auto lg:hidden fixed inset-x-0 top-16 bottom-0 bg-[#131314] border-t border-[#374151] z-40 px-6 py-6 overflow-y-auto flex flex-col justify-between gap-8">
+          <nav className="flex flex-col gap-3" aria-label="Mobile">
+            {NAV_SECTIONS.map((section) => {
+              const expanded = mobileExpanded === section.label;
+              return (
+                <div
+                  key={section.label}
+                  className="border-b border-[#374151] pb-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpanded(expanded ? null : section.label)
+                    }
+                    className={`w-full flex items-center justify-between py-2 transition-all ${
+                      expanded
+                        ? "text-[20px] font-bold text-[#ffffff]"
+                        : "text-[16px] font-bold text-[#9AA3A6]"
+                    }`}
+                  >
+                    <span>{section.label}</span>
+                  </button>
+
+                  {expanded && (
+                    <div className="pt-2 pl-2 flex flex-col gap-4">
+                      {section.columns.map((col) => (
+                        <div key={col.heading} className="flex flex-col gap-1.5">
+                          <span className="text-[11px] font-medium uppercase tracking-wider text-[#e22b35]">
+                            {col.heading}
+                          </span>
+                          {col.items.map((item) =>
+                            item.external ? (
+                              <a
+                                key={item.label}
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setMobileOpen(false)}
+                                className="py-1 text-[14px] text-[#c6cccd] hover:text-[#ffffff] inline-flex items-center gap-1"
+                              >
+                                {item.label}
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </a>
+                            ) : (
+                              <Link
+                                key={item.label}
+                                href={item.href}
+                                onClick={() => setMobileOpen(false)}
+                                className="py-1 text-[14px] text-[#c6cccd] hover:text-[#ffffff]"
+                              >
+                                {item.label}
+                              </Link>
+                            )
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <Link
+            href="/developers"
+            onClick={() => setMobileOpen(false)}
+            className="w-full bg-[#e22b35] hover:bg-[#d6202b] text-[#ffffff] py-4 rounded-none text-center text-[16px] font-medium"
+          >
+            Start Building
+          </Link>
+        </div>
+      )}
+    </header>
+  );
+}
