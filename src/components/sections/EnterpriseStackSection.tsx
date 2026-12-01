@@ -343,7 +343,13 @@ export function EnterpriseStackSection() {
               className="pointer-events-none absolute -bottom-3 -right-3 w-6 h-6 border-b border-r border-[#e22b35]/60 z-0"
             />
 
-            <div className="relative z-10 h-[400px] xl:h-[440px] w-full rounded-[16px] border border-white/20 overflow-hidden bg-[#14171C]/65 backdrop-blur-xl">
+            <div
+              className="relative z-10 h-[480px] xl:h-[530px] w-full rounded-tl-[18px] rounded-tr-[18px] rounded-bl-[18px] overflow-hidden bg-[#14171C]/65 backdrop-blur-xl border border-white/20"
+              style={{
+                clipPath:
+                  "polygon(0 0, 100% 0, 100% calc(100% - 48px), calc(100% - 48px) 100%, 0 100%)",
+              }}
+            >
               {ITEMS.map((item, idx) => {
                 const isActive = idx === activeIndex;
 
@@ -365,7 +371,7 @@ export function EnterpriseStackSection() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-[#090A10]/90 via-transparent to-[#090A10]/20"
                     />
-                    <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
+                    <div className="absolute bottom-5 left-5 right-14 flex items-center justify-between">
                       <span className="text-[11px] font-mono uppercase tracking-wider text-[#c6cccd]">
                         {item.imageCaption}
                       </span>
@@ -376,6 +382,22 @@ export function EnterpriseStackSection() {
                   </div>
                 );
               })}
+
+              {/* Crisp Diagonal Accent Line Along the Cut Bottom-Right Corner */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 56 56"
+                className="pointer-events-none absolute bottom-0 right-0 w-14 h-14 z-20"
+              >
+                <line
+                  x1="6"
+                  y1="56"
+                  x2="56"
+                  y2="6"
+                  stroke="rgba(226, 43, 53, 0.7)"
+                  strokeWidth="2"
+                />
+              </svg>
             </div>
           </div>
         </div>

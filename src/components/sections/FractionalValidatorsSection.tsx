@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { BrandButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 
@@ -42,10 +42,9 @@ export function FractionalValidatorsSection() {
               participants.
             </p>
             <div className="pt-2">
-              <Button href="/validators" variant="primary">
+              <BrandButton href="/validators" tone="light" size="default">
                 Explore Validator Portal
-                <ArrowRight className="w-5 h-5" strokeWidth={1.5} />
-              </Button>
+              </BrandButton>
             </div>
             <div className="mt-4 relative aspect-[16/9] w-full border border-[#374151] rounded-[4px] overflow-hidden">
               <img

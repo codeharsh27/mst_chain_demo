@@ -5,6 +5,8 @@ import { HeroSection } from "@/components/sections/HeroSection";
 import { PartnerTrustSection } from "@/components/sections/PartnerTrustSection";
 import { EnterpriseStackSection } from "@/components/sections/EnterpriseStackSection";
 import { IndustriesSection } from "@/components/sections/IndustriesSection";
+import { ResourceHubSection } from "@/components/sections/ResourceHubSection";
+import { EcosystemProductsSection } from "@/components/sections/EcosystemProductsSection";
 import { EnterpriseGridSection } from "@/components/sections/EnterpriseGridSection";
 import { ClosingCtaSection } from "@/components/sections/ClosingCtaSection";
 
@@ -17,6 +19,8 @@ export default function HomePage() {
         <PartnerTrustSection />
         <EnterpriseStackSection />
         <IndustriesSection />
+        <ResourceHubSection />
+        <EcosystemProductsSection />
         <EnterpriseGridSection />
         <ClosingCtaSection />
       </main>

@@ -5,8 +5,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
-  CornerDownRight,
   Newspaper,
   Cpu,
   Smartphone,
@@ -14,6 +12,7 @@ import {
   Coins,
   Calendar,
 } from "lucide-react";
+import { BrandButton } from "@/components/ui/Button";
 
 const CARDS = [
   {
@@ -74,7 +73,24 @@ const CARDS = [
 
 export function EnterpriseGridSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [maxTranslate, setMaxTranslate] = useState(900);
+
+  useEffect(() => {
+    const updateBounds = () => {
+      const vp = viewportRef.current;
+      const tr = trackRef.current;
+      if (!vp || !tr) return;
+      setMaxTranslate(Math.max(0, tr.scrollWidth - vp.clientWidth));
+    };
+    updateBounds();
+    window.addEventListener("resize", updateBounds);
+    return () => window.removeEventListener("resize", updateBounds);
+  }, []);
+
+  const translateX = Math.min(activeIndex * 290, maxTranslate);
 
   useEffect(() => {
     const onScroll = () => {
@@ -176,44 +192,59 @@ export function EnterpriseGridSection() {
           ))}
         </svg>
 
-        <div className="relative z-10 editorial-container flex flex-col gap-12">
-          {/* Top-Left Title: "Blog & Community ↴" */}
-          <div className="flex items-center gap-4">
+        <div className="relative z-10 editorial-container flex flex-col gap-10">
+          {/* Top Header Row: "Blog & Community" Left | "View All" BrandButton Right */}
+          <div className="flex flex-wrap items-center justify-between gap-6">
             <h2 className="text-[40px] sm:text-[52px] lg:text-[62px] font-medium leading-none tracking-[-0.025em] text-[#ffffff]">
               Blog &amp; Community
             </h2>
-            <CornerDownRight
-              className="w-8 h-8 sm:w-10 sm:h-10 text-[#ffffff] mt-2"
-              strokeWidth={1.75}
-            />
+
+            <BrandButton href="/enterprise" tone="light" size="compact">
+              View All
+            </BrandButton>
           </div>
 
-          {/* Main Split: Left Sidebar + Right Horizontal Card Track */}
+          {/* Main Split: Left Sidebar Description + Right Horizontal Card Track */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-            {/* Left Sidebar */}
-            <div className="lg:col-span-3 flex flex-col justify-between gap-8 py-1">
-              <div>
-                <Link
-                  href="/enterprise"
-                  className="inline-flex items-center gap-4 border border-[#374151] hover:border-[#e22b35] rounded-full px-5 py-2.5 text-[12px] font-medium text-[#ffffff] transition-colors"
-                >
-                  <span>View All</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#c6cccd]" />
-                </Link>
-              </div>
-
-              <p className="text-[12px] leading-[1.6] text-[#9AA3A6] max-w-[190px]">
+            {/* Left Sidebar: Description Moved to Top */}
+            <div className="lg:col-span-3 flex flex-col justify-start py-1">
+              <p className="text-[13px] leading-[1.6] text-[#9AA3A6] max-w-[220px]">
                 News, Technical Deep-Dives, Grants, And Community Updates From
                 MST Chain.
               </p>
             </div>
 
             {/* Right Horizontal Sliding Card Track */}
-            <div className="lg:col-span-9 flex flex-col gap-6 overflow-hidden">
+            <div
+              ref={viewportRef}
+              className="lg:col-span-9 flex flex-col gap-5 overflow-hidden"
+            >
+              {/* Top-Right Card Navigation Arrows */}
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => selectCard(activeIndex - 1)}
+                  disabled={activeIndex === 0}
+                  aria-label="Previous card"
+                  className="w-9 h-9 rounded-[9px] border border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectCard(activeIndex + 1)}
+                  disabled={activeIndex === CARDS.length - 1}
+                  aria-label="Next card"
+                  className="w-9 h-9 rounded-[9px] border border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
               <div
+                ref={trackRef}
                 className="flex items-stretch gap-4 transition-transform duration-500 ease-out"
                 style={{
-                  transform: `translateX(-${activeIndex * 290}px)`,
+                  transform: `translateX(-${translateX}px)`,
                 }}
               >
                 {CARDS.map((card, idx) => {
@@ -309,30 +340,8 @@ export function EnterpriseGridSection() {
                 })}
               </div>
 
-              {/* Bottom Controls: Left Arrows + Right Progress Dashes */}
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => selectCard(activeIndex - 1)}
-                    disabled={activeIndex === 0}
-                    aria-label="Previous card"
-                    className="p-1.5 text-[#c6cccd] hover:text-[#ffffff] disabled:opacity-30 transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => selectCard(activeIndex + 1)}
-                    disabled={activeIndex === CARDS.length - 1}
-                    aria-label="Next card"
-                    className="p-1.5 text-[#c6cccd] hover:text-[#ffffff] disabled:opacity-30 transition-colors cursor-pointer"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Progress Dashes */}
+              {/* Bottom Progress Dashes */}
+              <div className="flex items-center justify-end pt-2">
                 <div className="flex items-center gap-2">
                   {CARDS.map((card, idx) => (
                     <button

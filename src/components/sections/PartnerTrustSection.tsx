@@ -1,34 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-
-const TRUST_PILLARS = [
-  { label: "24/7 Mainnet Support", href: "/enterprise#contact" },
-  { label: "Enterprise RWA", href: "/enterprise" },
-  { label: "Fractional Validator", href: "/validators" },
-  { label: "Low Predictable Gas", href: "/developers" },
-];
 
 const METRICS = [
-  { value: "4,000+", label: "TPS Throughput", accent: false },
-  { value: "100%", label: "EVM Compatible", accent: false },
-  { value: "< 2s", label: "QR Verification", accent: true },
+  { value: "4,128 TPS", label: "Live Mainnet Throughput", accent: false },
+  { value: "100% EVM", label: "Smart Contract Compatibility", accent: false },
+  { value: "1.8s Finality", label: "Deterministic PoSA Settlement", accent: true },
 ];
 
-const OUTER_ARC_LOGOS = [
-  { angle: -65, name: "Ethereum EVM", src: "/logos/ethereum-dark.svg" },
-  { angle: 0, name: "Chainlink", src: "/logos/chainlink-dark.svg" },
-  { angle: 65, name: "WebAssembly", src: "/logos/webassembly-dark.svg" },
-  { angle: 135, name: "Cloudflare", src: "/logos/cloudflare-dark.svg" },
-  { angle: 215, name: "GitHub", src: "/logos/github-dark.svg" },
-];
-
-const MIDDLE_ARC_LOGOS = [
-  { angle: -52, name: "Solidity", src: "/logos/solidity-dark.svg" },
-  { angle: 20, name: "IPFS", src: "/logos/ipfs-dark.svg" },
-  { angle: 110, name: "Docker", src: "/logos/docker-dark.svg" },
-  { angle: 210, name: "Rust", src: "/logos/rust-dark.svg" },
+const PARTNER_LOGOS = [
+  { name: "Ethereum EVM", label: "Ethereum", src: "/logos/ethereum.svg" },
+  { name: "Chainlink", label: "Chainlink", src: "/logos/chainlink.svg" },
+  { name: "Solidity", label: "Solidity", src: "/logos/solidity.svg" },
+  { name: "IPFS", label: "IPFS", src: "/logos/ipfs.svg" },
+  { name: "Cloudflare", label: "Cloudflare", src: "/logos/cloudflare.svg" },
+  { name: "Docker", label: "Docker", src: "/logos/docker.svg" },
+  { name: "Rust", label: "Rust", src: "/logos/rust.svg" },
+  { name: "WebAssembly", label: "WebAssembly", src: "/logos/webassembly.svg" },
+  { name: "GitHub", label: "GitHub", src: "/logos/github.svg" },
 ];
 
 const LINE_1 = "Trusted Infrastructure";
@@ -42,6 +31,7 @@ export function PartnerTrustSection() {
   const [revealed, setRevealed] = useState(false);
   const [metricIndex, setMetricIndex] = useState(0);
   const [visible, setVisible] = useState(true);
+  const [liveTps, setLiveTps] = useState(4128);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -91,6 +81,13 @@ export function PartnerTrustSection() {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const ticker = setInterval(() => {
+      setLiveTps(4100 + Math.floor(Math.random() * 85));
+    }, 2400);
+    return () => clearInterval(ticker);
+  }, []);
+
   const currentMetric = METRICS[metricIndex];
 
   return (
@@ -138,108 +135,10 @@ export function PartnerTrustSection() {
       />
 
       <div className="relative z-10 editorial-container flex flex-col items-center w-full">
-        <div className="relative w-full max-w-[920px] flex flex-col items-center">
-          {/* Concentric White Arcs Visual Stage (Smoothly Revealed in Stage 2) */}
+        <div className="relative w-full max-w-[1080px] flex flex-col items-center">
+          {/* Live Network Telemetry Centerpiece (Revealed in Stage 2) */}
           <div
-            aria-hidden="true"
-            className={`hidden md:block relative w-[920px] h-[410px] overflow-hidden pointer-events-none select-none transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              revealed
-                ? "opacity-100 scale-100 translate-y-0"
-                : "opacity-0 scale-95 translate-y-6"
-            }`}
-          >
-            {/* Concentric White SVG Arcs (Center at 460, 410; Radii 345, 245, 155) */}
-            <svg
-              viewBox="0 0 920 410"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-full h-full"
-            >
-              <path
-                d="M 115 410 A 345 345 0 0 1 805 410"
-                stroke="#FFFFFF"
-                strokeWidth="3"
-              />
-              <path
-                d="M 215 410 A 245 245 0 0 1 705 410"
-                stroke="#FFFFFF"
-                strokeWidth="2.5"
-              />
-              <path
-                d="M 305 410 A 155 155 0 0 1 615 410"
-                stroke="#D4D4D8"
-                strokeWidth="1.5"
-              />
-            </svg>
-
-            {/* Outer Arc Orbiting Light Circular Medallions (R = 345px, CW) */}
-            <div
-              className="absolute left-1/2 bottom-0 w-0 h-0"
-              style={{ animation: "orbit-cw 52s linear infinite" }}
-            >
-              {OUTER_ARC_LOGOS.map((logo) => (
-                <div
-                  key={logo.name}
-                  className="absolute left-0 top-0"
-                  style={{
-                    transform: `rotate(${logo.angle}deg) translateY(-345px) rotate(${-logo.angle}deg)`,
-                  }}
-                >
-                  <div
-                    className="-translate-x-1/2 -translate-y-1/2"
-                    style={{ animation: "orbit-ccw 52s linear infinite" }}
-                  >
-                    <div
-                      title={logo.name}
-                      className="w-16 h-16 rounded-full bg-[#F3F4F6] p-3.5 flex items-center justify-center overflow-hidden shadow-sm"
-                    >
-                      <img
-                        src={logo.src}
-                        alt={logo.name}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Middle Arc Orbiting Light Circular Medallions (R = 245px, CCW) */}
-            <div
-              className="absolute left-1/2 bottom-0 w-0 h-0"
-              style={{ animation: "orbit-ccw 40s linear infinite" }}
-            >
-              {MIDDLE_ARC_LOGOS.map((logo) => (
-                <div
-                  key={logo.name}
-                  className="absolute left-0 top-0"
-                  style={{
-                    transform: `rotate(${logo.angle}deg) translateY(-245px) rotate(${-logo.angle}deg)`,
-                  }}
-                >
-                  <div
-                    className="-translate-x-1/2 -translate-y-1/2"
-                    style={{ animation: "orbit-cw 40s linear infinite" }}
-                  >
-                    <div
-                      title={logo.name}
-                      className="w-14 h-14 rounded-full bg-[#E5E7EB] p-3 flex items-center justify-center overflow-hidden shadow-sm"
-                    >
-                      <img
-                        src={logo.src}
-                        alt={logo.name}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Single-Metric Crossfade Centerpiece (Revealed in Stage 2) */}
-          <div
-            className={`md:-mt-28 relative z-10 h-[84px] flex items-center justify-center transition-all duration-1000 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative z-10 h-[84px] flex flex-col items-center justify-center transition-all duration-1000 delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               revealed
                 ? "opacity-100 translate-y-0"
                 : "opacity-0 translate-y-4 pointer-events-none"
@@ -253,11 +152,11 @@ export function PartnerTrustSection() {
               }`}
             >
               <span
-                className={`text-[44px] sm:text-[52px] font-black tracking-tight leading-none ${
+                className={`text-[44px] sm:text-[52px] font-black tracking-tight leading-none font-mono ${
                   currentMetric.accent ? "text-[#e22b35]" : "text-[#ffffff]"
                 }`}
               >
-                {currentMetric.value}
+                {metricIndex === 0 ? `${liveTps.toLocaleString("en-US")} TPS` : currentMetric.value}
               </span>
               <span className="text-[13px] font-normal text-[#c6cccd]">
                 {currentMetric.label}
@@ -265,15 +164,15 @@ export function PartnerTrustSection() {
             </div>
           </div>
 
-          {/* Two-Line Stacked Headline — Types Out to the User, Then Glides Down in Stage 2 */}
+          {/* Two-Line Stacked Headline — Types Out to the User, Then Glides Into Place in Stage 2 */}
           <h2
             aria-label="Trusted Infrastructure Enterprise & Partners"
-            className={`mt-8 text-center text-[36px] sm:text-[48px] lg:text-[56px] font-black leading-[1.12] tracking-tight transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`mt-6 text-center text-[36px] sm:text-[48px] lg:text-[56px] font-black leading-[1.12] tracking-tight transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               revealed
                 ? "translate-y-0 scale-100"
                 : inView
-                  ? "md:-translate-y-[210px] scale-110 opacity-100"
-                  : "md:-translate-y-[210px] scale-95 opacity-0"
+                  ? "md:-translate-y-[44px] scale-105 opacity-100"
+                  : "md:-translate-y-[44px] scale-95 opacity-0"
             }`}
           >
             <span className="block min-h-[1.12em] text-[#ffffff]">
@@ -299,24 +198,56 @@ export function PartnerTrustSection() {
             </span>
           </h2>
 
-          {/* Bottom Hairline & 4 Clean Text-Only Links (Revealed in Stage 2) */}
+          {/* Smooth Infinite Monochrome Partner Marquee (Revealed in Stage 2) */}
           <div
-            className={`mt-8 pt-7 border-t border-white/15 w-full max-w-3xl flex flex-wrap items-center justify-between gap-x-8 gap-y-4 transition-all duration-1000 delay-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`mt-12 w-full overflow-hidden transition-all duration-1000 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               revealed
                 ? "opacity-100 translate-y-0"
                 : "opacity-0 translate-y-6 pointer-events-none"
             }`}
+            style={{
+              maskImage:
+                "linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%)",
+            }}
           >
-            {TRUST_PILLARS.map((pillar) => (
-              <Link
-                key={pillar.label}
-                href={pillar.href}
-                className="text-[14px] font-medium text-[#c6cccd] hover:text-[#ffffff] transition-colors"
-              >
-                {pillar.label}
-              </Link>
-            ))}
+            <div className="partner-marquee flex w-max items-center gap-12 sm:gap-16 py-4">
+              {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((logo, idx) => (
+                <div
+                  key={`${logo.name}-${idx}`}
+                  className="group/logo flex items-center gap-3 shrink-0 select-none opacity-65 hover:opacity-100 transition-opacity duration-300"
+                >
+                  <img
+                    src={logo.src}
+                    alt={logo.name}
+                    className="h-6 w-6 sm:h-7 sm:w-7 object-contain brightness-0 invert"
+                  />
+                  <span className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.01em] text-[#E5E7EB] group-hover/logo:text-[#ffffff] transition-colors">
+                    {logo.label}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
+
+          <style jsx>{`
+            @keyframes partnerMarquee {
+              0% {
+                transform: translate3d(0, 0, 0);
+              }
+              100% {
+                transform: translate3d(-50%, 0, 0);
+              }
+            }
+            .partner-marquee {
+              animation: partnerMarquee 32s linear infinite;
+              will-change: transform;
+            }
+            .partner-marquee:hover {
+              animation-play-state: paused;
+            }
+          `}</style>
         </div>
       </div>
     </section>

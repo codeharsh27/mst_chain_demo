@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { BrandButton } from "@/components/ui/Button";
 
 type MegaLink = {
   label: string;
@@ -352,7 +353,7 @@ export function Header() {
         } ${
           scrolled
             ? "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-[#1E252B]/65 backdrop-blur-xl border border-white/25 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
-            : "w-full px-6 lg:px-12 mt-0 rounded-none bg-transparent border border-transparent"
+            : "w-full px-6 lg:px-12 mt-0 rounded-none bg-gradient-to-b from-[#000000]/85 via-[#000000]/40 to-transparent border border-transparent"
         }`}
       >
         <div
@@ -404,14 +405,11 @@ export function Header() {
             })}
           </nav>
 
-          {/* Right: Pill-Shaped Red CTA */}
+          {/* Right: Brand CTA */}
           <div className="hidden lg:flex items-center">
-            <Link
-              href="/developers"
-              className="bg-[#e22b35] hover:bg-[#d6202b] text-[#ffffff] px-6 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] transition-colors"
-            >
+            <BrandButton href="/developers" tone="light" size="compact">
               Start Building
-            </Link>
+            </BrandButton>
           </div>
 
           {/* Mobile Menu Trigger */}
@@ -593,13 +591,15 @@ export function Header() {
             })}
           </nav>
 
-          <Link
+          <BrandButton
             href="/developers"
+            tone="light"
+            size="default"
             onClick={() => setMobileOpen(false)}
-            className="w-full bg-[#e22b35] hover:bg-[#d6202b] text-[#ffffff] py-4 rounded-none text-center text-[16px] font-medium"
+            className="w-full"
           >
             Start Building
-          </Link>
+          </BrandButton>
         </div>
       )}
     </header>

@@ -1,8 +1,160 @@
-import React from "react";
-import Link from "next/link";
-import { ArrowRight, Cpu, Layers, ShieldCheck, Globe } from "lucide-react";
+"use client";
+
+import React, { useEffect, useRef } from "react";
+import { BrandButton } from "@/components/ui/Button";
 
 export function ClosingCtaSection() {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const pixelCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    const canvas = pixelCanvasRef.current;
+    if (!card || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    interface PixelCell {
+      homeX: number;
+      homeY: number;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      baseAlpha: number;
+      size: number;
+    }
+
+    let cells: PixelCell[] = [];
+    let animId = 0;
+    const mouse = { x: -9999, y: -9999, active: false };
+
+    const buildGrid = () => {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const step = 20;
+      const cols = Math.ceil(w / step);
+      const rows = Math.ceil(h / step);
+      const next: PixelCell[] = [];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const progressX = cols > 1 ? c / (cols - 1) : 1;
+          const progressY = rows > 1 ? 1 - r / (rows - 1) : 1;
+          const wave = Math.sin(c * 0.28 + r * 0.22) * 0.5 + 0.5;
+          const density = progressX * 0.68 + progressY * 0.32;
+
+          if (density < 0.26 && wave < 0.65) continue;
+
+          const isAccent = (c + r * 2) % 17 === 0 && progressX > 0.42;
+          const isSoftHighlight = wave > 0.84 && progressX > 0.48;
+          const baseAlpha = isAccent
+            ? 0.72
+            : isSoftHighlight
+              ? 0.32
+              : Math.max(0.06, Math.min(0.2, density * 0.22));
+
+          const px = c * step + 3;
+          const py = r * step + 3;
+          next.push({
+            homeX: px,
+            homeY: py,
+            x: px,
+            y: py,
+            vx: 0,
+            vy: 0,
+            baseAlpha: baseAlpha * Math.min(1, progressX * 1.4),
+            size: 13,
+          });
+        }
+      }
+
+      cells = next;
+    };
+
+    const render = () => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const radius = 135;
+      const radiusSq = radius * radius;
+      const spring = 0.09;
+      const friction = 0.82;
+
+      for (let i = 0; i < cells.length; i++) {
+        const p = cells[i];
+        let boostAlpha = 0;
+        let scale = 1;
+
+        if (mouse.active) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < radiusSq && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
+            const t = 1 - dist / radius;
+            const force = t * 14;
+            p.vx += (dx / dist) * force;
+            p.vy += (dy / dist) * force;
+            boostAlpha = t * 0.45;
+            scale = 1 + t * 0.18;
+          }
+        }
+
+        p.vx += (p.homeX - p.x) * spring;
+        p.vy += (p.homeY - p.y) * spring;
+        p.vx *= friction;
+        p.vy *= friction;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        const alpha = Math.min(0.95, p.baseAlpha + boostAlpha);
+        const s = p.size * scale;
+        const offset = (s - p.size) / 2;
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.roundRect(p.x - offset, p.y - offset, s, s, 2.5);
+        ctx.fill();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+    };
+
+    const handleLeave = () => {
+      mouse.active = false;
+    };
+
+    buildGrid();
+    window.addEventListener("resize", buildGrid);
+    card.addEventListener("mousemove", handleMove);
+    card.addEventListener("mouseleave", handleLeave);
+    animId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", buildGrid);
+      card.removeEventListener("mousemove", handleMove);
+      card.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
+
   return (
     <section
       aria-label="Final Call to Action"
@@ -42,95 +194,19 @@ export function ClosingCtaSection() {
       />
       <div className="editorial-container">
         <div
+          ref={cardRef}
           className="relative rounded-[16px] border border-white/20 backdrop-blur-xl overflow-hidden p-10 sm:p-14 lg:p-16"
           style={{
             background:
               "linear-gradient(135deg, #E22B35 0%, #B8141E 50%, #7A0810 100%)",
           }}
         >
-          {/* Right-Side Circuit Traces & Floating Node Tiles */}
+          {/* Right-Side Interactive Hover Pixel Wave (Mid to Right Edge) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none hidden lg:block absolute inset-y-0 right-0 w-[56%]"
+            className="pointer-events-none select-none hidden lg:block absolute inset-y-0 right-0 w-[54%] overflow-hidden"
           >
-            <svg
-              viewBox="0 0 640 360"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-full h-full"
-            >
-              {/* Circuit Traces */}
-              <path
-                d="M 80 260 L 210 260 L 260 190 L 420 190 L 480 120 L 620 120"
-                stroke="rgba(255,255,255,0.28)"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M 140 165 L 250 165 L 295 190"
-                stroke="rgba(255,255,255,0.25)"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
-              <path
-                d="M 420 190 L 490 250 L 610 250"
-                stroke="rgba(255,255,255,0.25)"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
-              <path
-                d="M 350 0 L 350 110 L 400 160 L 400 190"
-                stroke="rgba(255,255,255,0.22)"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M 370 0 L 370 100 L 420 150 L 420 190"
-                stroke="rgba(255,255,255,0.16)"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M 220 260 L 220 350"
-                stroke="rgba(255,255,255,0.22)"
-                strokeWidth="1.2"
-              />
-              {/* Bright Signal Ticks */}
-              <rect x="218" y="305" width="4" height="14" rx="2" fill="#FFFFFF" opacity="0.85" />
-              <rect x="590" y="75" width="12" height="3" rx="1.5" fill="#FFFFFF" opacity="0.75" />
-            </svg>
-
-            {/* Floating Rounded-Square Node Tiles */}
-            {/* Top-Mid Frosted Tile */}
-            <div className="absolute top-[14%] left-[34%] w-12 h-12 rounded-[10px] bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-[#ffffff]">
-              <Layers className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-
-            {/* Mid-Left Translucent Tile */}
-            <div className="absolute top-[42%] left-[12%] w-11 h-11 rounded-[10px] bg-black/25 backdrop-blur-md border border-white/20 flex items-center justify-center text-[#ffffff]/90">
-              <Cpu className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-
-            {/* Lower-Left Warm Tile */}
-            <div className="absolute bottom-[16%] left-[25%] w-14 h-14 rounded-[12px] bg-white/90 border border-white flex items-center justify-center text-[#B8141E] shadow-lg">
-              <ShieldCheck className="w-6 h-6" strokeWidth={1.75} />
-            </div>
-
-            {/* Center Primary MST Hub Tile */}
-            <div className="absolute top-[40%] left-[56%] w-16 h-16 rounded-[14px] bg-[#131314] border border-white/30 flex items-center justify-center shadow-xl">
-              <img
-                src="/images/assets/mst_logo.png"
-                alt=""
-                className="w-9 h-9 object-contain"
-              />
-            </div>
-
-            {/* Far-Right White Tile */}
-            <div className="absolute top-[42%] right-[8%] w-13 h-13 rounded-[10px] bg-[#ffffff] border border-white flex items-center justify-center text-[#131314] shadow-lg">
-              <Globe className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-
-            {/* Bottom-Right Subtle Tile */}
-            <div className="absolute bottom-[16%] right-[18%] w-10 h-10 rounded-[8px] bg-black/25 backdrop-blur-md border border-white/20 flex items-center justify-center text-[10px] font-mono text-[#ffffff]/90">
-              L1
-            </div>
+            <canvas ref={pixelCanvasRef} className="w-full h-full block" />
           </div>
 
           {/* Left Content */}
@@ -148,19 +224,12 @@ export function ClosingCtaSection() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-3">
-              <Link
-                href="/developers"
-                className="inline-flex items-center gap-2 bg-[#ffffff] hover:bg-[#F3F4F6] text-[#131314] px-7 py-3.5 rounded-full text-[13px] font-semibold transition-colors"
-              >
-                <span>Start Building</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/enterprise#contact"
-                className="inline-flex items-center gap-2 bg-[#131314]/70 hover:bg-[#131314] backdrop-blur-md text-[#ffffff] border border-white/25 px-7 py-3.5 rounded-full text-[13px] font-semibold transition-colors"
-              >
-                <span>Talk to Our Team</span>
-              </Link>
+              <BrandButton href="/developers" tone="light" size="default">
+                Start Building
+              </BrandButton>
+              <BrandButton href="/enterprise#contact" tone="dark" size="default">
+                Talk to Our Team
+              </BrandButton>
             </div>
           </div>
         </div>

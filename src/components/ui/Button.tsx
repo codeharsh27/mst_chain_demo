@@ -1,6 +1,122 @@
 import React from "react";
 import Link from "next/link";
 
+export function PixelArrow({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Crisp pixel-dot diagonal up-right arrow */}
+      <rect x="6" y="3" width="2" height="2" rx="0.4" />
+      <rect x="8.5" y="3" width="2" height="2" rx="0.4" />
+      <rect x="11" y="3" width="2" height="2" rx="0.4" />
+      <rect x="11" y="5.5" width="2" height="2" rx="0.4" />
+      <rect x="11" y="8" width="2" height="2" rx="0.4" />
+      <rect x="8.5" y="5.5" width="2" height="2" rx="0.4" />
+      <rect x="6" y="8" width="2" height="2" rx="0.4" />
+      <rect x="3.5" y="10.5" width="2" height="2" rx="0.4" />
+    </svg>
+  );
+}
+
+interface BrandButtonProps {
+  children: React.ReactNode;
+  href?: string;
+  external?: boolean;
+  tone?: "light" | "dark";
+  size?: "compact" | "default" | "lg";
+  className?: string;
+  onClick?: () => void;
+  type?: "button" | "submit" | "reset";
+}
+
+export function BrandButton({
+  children,
+  href,
+  external = false,
+  tone = "light",
+  size = "default",
+  className = "",
+  onClick,
+  type = "button",
+}: BrandButtonProps) {
+  const sizeConfig = {
+    compact: {
+      outer: "h-[40px] pl-4 pr-[46px] text-[12px]",
+      box: "w-[32px] group-hover/btn:w-[calc(100%-6px)] group-active/btn:w-[calc(100%-6px)]",
+      iconWrap: "w-[32px] right-[3px]",
+    },
+    default: {
+      outer: "h-[48px] pl-5 pr-[56px] text-[13px]",
+      box: "w-[40px] group-hover/btn:w-[calc(100%-6px)] group-active/btn:w-[calc(100%-6px)]",
+      iconWrap: "w-[40px] right-[3px]",
+    },
+    lg: {
+      outer: "h-[54px] pl-6 pr-[64px] text-[14px]",
+      box: "w-[46px] group-hover/btn:w-[calc(100%-6px)] group-active/btn:w-[calc(100%-6px)]",
+      iconWrap: "w-[46px] right-[3px]",
+    },
+  }[size];
+
+  const surfaceClass =
+    tone === "dark"
+      ? "bg-[#18191C] text-[#ffffff] border border-white/20 hover:border-[#e22b35]"
+      : "bg-[#ffffff] text-[#131314] border border-[#131314]/25 hover:border-[#e22b35] shadow-xs";
+
+  const baseClass = `group/btn relative inline-flex items-center justify-between overflow-hidden rounded-[10px] font-semibold tracking-[-0.01em] whitespace-nowrap cursor-pointer select-none transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e22b35] ${sizeConfig.outer} ${surfaceClass} ${className}`;
+
+  const inner = (
+    <>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-[3px] bottom-[3px] right-[3px] rounded-[7px] bg-[#e22b35] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${sizeConfig.box}`}
+      />
+      <span
+        className={`relative z-10 transition-colors duration-300 ${
+          tone === "dark" ? "text-[#ffffff]" : "text-[#131314] group-hover/btn:text-[#ffffff] group-active/btn:text-[#ffffff]"
+        }`}
+      >
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-[3px] bottom-[3px] z-10 flex items-center justify-center text-[#ffffff] transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${sizeConfig.iconWrap}`}
+      >
+        <PixelArrow className="w-3.5 h-3.5" />
+      </span>
+    </>
+  );
+
+  if (href) {
+    if (external) {
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={baseClass}
+        >
+          {inner}
+        </a>
+      );
+    }
+    return (
+      <Link href={href} className={baseClass}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return (
+    <button type={type} onClick={onClick} className={baseClass}>
+      {inner}
+    </button>
+  );
+}
+
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "link";
   size?: "default" | "compact";
