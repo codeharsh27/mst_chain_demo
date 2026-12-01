@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -13,7 +13,6 @@ type IndustryRow = {
   nodes: [string, string, string];
   statusTag: string;
   subLabels: [string, string, string];
-  alignTextLeft: boolean;
 };
 
 const INDUSTRY_ROWS: IndustryRow[] = [
@@ -27,7 +26,6 @@ const INDUSTRY_ROWS: IndustryRow[] = [
     nodes: ["RWA", "CUSTODY", "MST SCAN"],
     statusTag: "On-Chain Audit",
     subLabels: ["Asset Registry", "Fractional Share", "Live Settlement"],
-    alignTextLeft: true,
   },
   {
     num: "02",
@@ -39,7 +37,6 @@ const INDUSTRY_ROWS: IndustryRow[] = [
     nodes: ["ERP", "WASMIFY", "EVM L1"],
     statusTag: "Zero Rebuild",
     subLabels: ["Solidity / Hardhat", "WASM Anchor", "Supply Chain"],
-    alignTextLeft: false,
   },
   {
     num: "03",
@@ -51,7 +48,6 @@ const INDUSTRY_ROWS: IndustryRow[] = [
     nodes: ["3.0s", "0.001", "FORTUNAX"],
     statusTag: "Fast Finality",
     subLabels: ["Block Time", "MSTC Gas", "Atomic Swap"],
-    alignTextLeft: true,
   },
   {
     num: "04",
@@ -63,9 +59,12 @@ const INDUSTRY_ROWS: IndustryRow[] = [
     nodes: ["ISSUER", "POSA", "QR < 2s"],
     statusTag: "Tamper-Proof",
     subLabels: ["Digital Degree", "Validator Proof", "Instant Verify"],
-    alignTextLeft: false,
   },
 ];
+
+const HEADLINE_PART_1 = "Technology put to work, ";
+const HEADLINE_PART_2 = "across industries.";
+const TOTAL_CHARS = HEADLINE_PART_1.length + HEADLINE_PART_2.length;
 
 function IsometricWireframeDiagram({
   nodes,
@@ -77,7 +76,7 @@ function IsometricWireframeDiagram({
   subLabels: [string, string, string];
 }) {
   return (
-    <div className="relative w-full h-full min-h-[320px] flex items-center justify-center p-8 overflow-hidden select-none">
+    <div className="relative w-full h-full min-h-[440px] lg:min-h-[500px] flex items-center justify-center p-8 overflow-hidden select-none">
       {/* Subtle Blueprint Crosshair Axes */}
       <div
         aria-hidden="true"
@@ -258,106 +257,323 @@ function IsometricWireframeDiagram({
 }
 
 export function IndustriesSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const [typedCount, setTypedCount] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Trigger typewriter when section enters viewport
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setInView(true);
+      },
+      { threshold: 0.12 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView || typedCount >= TOTAL_CHARS) return;
+    const timer = setTimeout(() => {
+      setTypedCount((c) => Math.min(TOTAL_CHARS, c + 1));
+    }, 26);
+    return () => clearTimeout(timer);
+  }, [inView, typedCount]);
+
+  useEffect(() => {
+    if (!inView || revealed || typedCount < TOTAL_CHARS) return;
+    const timer = setTimeout(() => {
+      setRevealed(true);
+    }, 550);
+    return () => clearTimeout(timer);
+  }, [inView, revealed, typedCount]);
+
+  // Continuous scroll progress for 3D notebook page-turning
+  useEffect(() => {
+    let rafId = 0;
+
+    const update = () => {
+      const el = sectionRef.current;
+      if (!el || window.innerWidth < 1024) return;
+      const rect = el.getBoundingClientRect();
+      const totalScrollable = el.offsetHeight - window.innerHeight;
+      if (totalScrollable <= 0) return;
+
+      const scrolled = Math.min(Math.max(-rect.top, 0), totalScrollable);
+      setScrollProgress(scrolled / totalScrollable);
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const jumpToPage = (idx: number) => {
+    const el = sectionRef.current;
+    if (!el || window.innerWidth < 1024) {
+      setScrollProgress(idx / (INDUSTRY_ROWS.length - 1));
+      return;
+    }
+    const totalScrollable = el.offsetHeight - window.innerHeight;
+    if (totalScrollable <= 0) return;
+    const targetTop =
+      el.offsetTop + (idx / (INDUSTRY_ROWS.length - 1)) * totalScrollable;
+    window.scrollTo({ top: targetTop, behavior: "smooth" });
+  };
+
+  const pageFloat = scrollProgress * (INDUSTRY_ROWS.length - 1);
+  const activeIndex = Math.min(
+    INDUSTRY_ROWS.length - 1,
+    Math.round(pageFloat)
+  );
+  const current = INDUSTRY_ROWS[activeIndex];
+
   return (
     <section
+      ref={sectionRef}
       aria-label="Technology Across Industries"
-      className="relative w-full bg-[#000000] border-b border-[#262626] overflow-x-clip"
+      className="relative z-30 w-full bg-[#000000] lg:h-[340vh]"
     >
-      {/* Part 1: Complete Black Centered Editorial Header */}
-      <div className="w-full py-24 lg:py-32 px-6 border-b border-white/10 flex flex-col items-center text-center bg-[#000000]">
-        <span className="inline-block border border-[#374151] px-3 py-1 text-[11px] font-mono tracking-wider text-[#c6cccd]">
-          Across Industries
-        </span>
+      {/* Feathered Top Curtain Edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+        }}
+      />
 
-        <h2 className="mt-7 text-[36px] sm:text-[52px] lg:text-[64px] font-black leading-[1.06] tracking-[-0.025em] max-w-3xl">
-          <span className="text-[#ffffff]">Technology put to work, </span>
-          <span className="text-[#e22b35]">across industries.</span>
-        </h2>
+      {/* Sticky Full-Screen Notebook Spread Stage */}
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center py-20 lg:py-10 overflow-hidden">
+        {/* Subtle Split Slate + Crimson Ambient Aura */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 30% at 50% 14%, rgba(148, 163, 184, 0.10) 0%, transparent 72%), radial-gradient(ellipse 68% 48% at 50% 62%, rgba(226, 43, 53, 0.12) 0%, transparent 70%)",
+          }}
+        />
 
-        <p className="mt-6 text-[15px] sm:text-[16px] leading-[1.6] text-[#9AA3A6] max-w-2xl">
-          Payments that settle in three seconds, certificates anyone can
-          verify, and real-world assets with clear ownership—on a network built
-          to stay fast, affordable, and simple as you grow.
-        </p>
-      </div>
+        {/* Reduced-Visibility Blueprint Cross-Ticks (Slate + Red Ticks) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.36] bg-blueprint-ticks"
+          style={{
+            maskImage:
+              "linear-gradient(180deg, transparent 0%, black 14%, black 86%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(180deg, transparent 0%, black 14%, black 86%, transparent 100%)",
+          }}
+        />
 
-      {/* Part 2: Smooth Sticky Stacking Industry Cards */}
-      <div className="editorial-container py-16 lg:py-24">
-        <div className="flex flex-col gap-10 lg:gap-16 pb-16">
-          {INDUSTRY_ROWS.map((row, idx) => {
-            const topOffset = 84 + idx * 18;
+        {/* Film-Grain Texture */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay bg-film-grain"
+        />
 
-            const textCell = (
-              <div className="p-8 sm:p-10 lg:p-14 flex flex-col justify-between gap-10 min-h-[380px]">
-                <div className="flex flex-col gap-5">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-[#9AA3A6]">
-                    <span>→</span>
-                    <span className="border border-[#374151] px-2 py-0.5 text-[#ffffff]">
-                      {row.num}
-                    </span>
-                    <span className="ml-2 uppercase tracking-wider text-[#e22b35]">
-                      {row.label}
-                    </span>
-                  </div>
+        <div className="relative z-10 editorial-container flex flex-col gap-8">
+          {/* Header: Types Out in Center, Then Glides Upward as Notebook Rises */}
+          <div
+            className={`flex flex-col items-center text-center transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              revealed
+                ? "translate-y-0 scale-100"
+                : inView
+                  ? "lg:translate-y-[220px] scale-105 opacity-100"
+                  : "lg:translate-y-[220px] scale-95 opacity-0"
+            }`}
+          >
+            <h2
+              aria-label="Technology put to work, across industries."
+              className="text-[34px] sm:text-[48px] lg:text-[56px] font-black leading-[1.06] tracking-[-0.025em] max-w-3xl min-h-[1.06em]"
+            >
+              <span className="text-[#ffffff]">
+                {HEADLINE_PART_1.slice(
+                  0,
+                  Math.min(HEADLINE_PART_1.length, typedCount)
+                )}
+                {inView && !revealed && typedCount < HEADLINE_PART_1.length && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block w-[3px] h-[0.82em] bg-[#e22b35] ml-1 align-baseline animate-pulse"
+                  />
+                )}
+              </span>
+              <span className="text-[#e22b35]">
+                {HEADLINE_PART_2.slice(
+                  0,
+                  Math.max(
+                    0,
+                    Math.min(
+                      HEADLINE_PART_2.length,
+                      typedCount - HEADLINE_PART_1.length
+                    )
+                  )
+                )}
+                {inView && !revealed && typedCount >= HEADLINE_PART_1.length && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block w-[3px] h-[0.82em] bg-[#ffffff] ml-1 align-baseline animate-pulse"
+                  />
+                )}
+              </span>
+            </h2>
 
-                  <h3 className="text-[28px] sm:text-[34px] font-bold leading-[1.15] tracking-[-0.02em] text-[#ffffff] max-w-[460px]">
-                    {row.headline}
-                  </h3>
-                </div>
+            <p
+              className={`mt-3 text-[14px] sm:text-[15px] leading-[1.6] text-[#9AA3A6] max-w-2xl transition-all duration-700 delay-150 ${
+                revealed
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4 pointer-events-none"
+              }`}
+            >
+              Payments that settle in three seconds, certificates anyone can
+              verify, and real-world assets with clear ownership.
+            </p>
+          </div>
 
-                <div className="flex flex-col gap-5 pt-6 border-t border-white/10 max-w-[460px]">
-                  <p className="text-[14px] sm:text-[15px] leading-[1.6] text-[#c6cccd]">
-                    {row.description}
-                  </p>
+          {/* 3D Notebook Folding Spread Container */}
+          <div
+            className={`transition-all duration-1000 delay-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              revealed
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-12 pointer-events-none"
+            }`}
+          >
+            <div
+              className="relative max-w-6xl mx-auto w-full bg-[#14171C]/85 backdrop-blur-xl border border-white/15 rounded-[16px] overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
+              style={{ perspective: "1800px" }}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[460px] lg:min-h-[500px]">
+                {/* Left Notebook Page: Editorial Content */}
+                <div className="relative p-8 sm:p-10 lg:p-14 flex flex-col justify-between gap-10 border-b lg:border-b-0 lg:border-r border-white/15 bg-[#14171C]/90">
+                  {/* Spine Shadow */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-10"
+                    style={{
+                      background:
+                        "linear-gradient(270deg, rgba(0,0,0,0.45) 0%, transparent 100%)",
+                    }}
+                  />
 
-                  <Link
-                    href={row.href}
-                    className="inline-flex items-center gap-2 text-[12px] font-mono uppercase tracking-wider text-[#ffffff] hover:text-[#e22b35] transition-colors w-fit"
+                  <div
+                    key={current.num}
+                    className="flex flex-col gap-5"
+                    style={{ animation: "fade-emerge 360ms ease-out both" }}
                   >
-                    <span>Explore {row.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            );
+                    <span className="text-[12px] font-mono uppercase tracking-[0.12em] text-[#e22b35]">
+                      {current.label}
+                    </span>
 
-            const diagramCell = (
-              <div className="min-h-[360px] flex items-center justify-center bg-[#0B0C0E]">
-                <IsometricWireframeDiagram
-                  nodes={row.nodes}
-                  statusTag={row.statusTag}
-                  subLabels={row.subLabels}
-                />
-              </div>
-            );
+                    <h3 className="text-[28px] sm:text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-[#ffffff] max-w-[460px]">
+                      {current.headline}
+                    </h3>
+                  </div>
 
-            return (
-              <div
-                key={row.num}
-                className="lg:sticky transition-transform duration-300 ease-out"
-                style={{
-                  top: `${topOffset}px`,
-                  zIndex: (idx + 1) * 10,
-                }}
-              >
-                <div className="bg-[#121316] border border-[#2A2D35] rounded-[12px] overflow-hidden shadow-[0_-18px_48px_rgba(0,0,0,0.88)]">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#2A2D35]">
-                    {row.alignTextLeft ? (
-                      <>
-                        {textCell}
-                        {diagramCell}
-                      </>
-                    ) : (
-                      <>
-                        <div className="order-2 lg:order-1">{diagramCell}</div>
-                        <div className="order-1 lg:order-2">{textCell}</div>
-                      </>
-                    )}
+                  <div className="flex flex-col gap-6 pt-6 border-t border-white/10 max-w-[460px]">
+                    <p
+                      key={`desc-${current.num}`}
+                      className="text-[14px] sm:text-[15px] leading-[1.6] text-[#c6cccd]"
+                      style={{ animation: "fade-emerge 360ms ease-out both" }}
+                    >
+                      {current.description}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-6">
+                      <Link
+                        href={current.href}
+                        className="inline-flex items-center gap-2 bg-[#e22b35] hover:bg-[#d6202b] text-[#ffffff] px-6 py-2.5 rounded-full text-[12px] font-semibold uppercase tracking-wider transition-colors w-fit shrink-0"
+                      >
+                        <span>Explore {current.label}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+
+                      {/* Long Dotted Progress Line (No Numbers) */}
+                      <div className="flex-1 flex items-center justify-end gap-2 max-w-[160px]">
+                        {INDUSTRY_ROWS.map((row, idx) => (
+                          <button
+                            key={row.num}
+                            type="button"
+                            onClick={() => jumpToPage(idx)}
+                            aria-label={`Turn to ${row.label}`}
+                            className={`h-[3px] rounded-full transition-all duration-300 cursor-pointer ${
+                              idx === activeIndex
+                                ? "w-10 bg-[#e22b35]"
+                                : "w-3 bg-[#374151] hover:bg-[#64748B]"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                {/* Right Notebook Page: 3D Folding / Turning Diagram Pages */}
+                <div
+                  className="relative min-h-[440px] lg:min-h-[500px] bg-[#0B0C0F] overflow-hidden"
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  {INDUSTRY_ROWS.map((row, idx) => {
+                    // Continuous fold angle around the left spine as scroll passes this page
+                    const foldRaw = Math.max(0, Math.min(1, pageFloat - idx));
+                    const rotateY = -foldRaw * 115;
+                    const pageOpacity = foldRaw >= 0.85 ? 0 : 1 - foldRaw * 0.4;
+                    const zIndex = INDUSTRY_ROWS.length - idx;
+
+                    return (
+                      <div
+                        key={row.num}
+                        aria-hidden={idx !== activeIndex}
+                        className="absolute inset-0 bg-[#0B0C0F] origin-left will-change-transform"
+                        style={{
+                          zIndex,
+                          transform: `rotateY(${rotateY}deg)`,
+                          opacity: pageOpacity,
+                          backfaceVisibility: "hidden",
+                          boxShadow:
+                            foldRaw > 0.02
+                              ? `inset 24px 0 48px rgba(0,0,0,${0.6 * foldRaw})`
+                              : undefined,
+                        }}
+                      >
+                        {/* Spine crease shadow on left edge of turning page */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-8 z-20"
+                          style={{
+                            background:
+                              "linear-gradient(90deg, rgba(0,0,0,0.55) 0%, transparent 100%)",
+                          }}
+                        />
+                        <IsometricWireframeDiagram
+                          nodes={row.nodes}
+                          statusTag={row.statusTag}
+                          subLabels={row.subLabels}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            );
-          })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

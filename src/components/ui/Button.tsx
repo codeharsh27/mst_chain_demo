@@ -26,16 +26,16 @@ export function Button({
     variant === "link"
       ? "p-0"
       : size === "compact"
-        ? "h-[46px] px-6 type-label-md"
-        : "h-[71px] px-8 sm:px-[48px] type-label-md";
+        ? "h-[44px] px-6 text-[13px] font-semibold"
+        : "h-[52px] px-7 text-[14px] font-semibold";
 
   const variantStyles = {
     primary:
-      "bg-[#e22b35] text-[#ffffff] rounded-none hover:bg-[#d6202b] active:bg-[#c01c26]",
-    secondary: `bg-transparent border border-[#c6cccd] rounded-none ${
+      "bg-[#e22b35] text-[#ffffff] rounded-full hover:bg-[#d6202b] active:bg-[#c01c26]",
+    secondary: `bg-white/[0.04] backdrop-blur-md border border-white/20 rounded-full ${
       darkTextOnSecondary
         ? "text-[#000000] hover:bg-black/5"
-        : "text-[#ffffff] hover:bg-white/5"
+        : "text-[#ffffff] hover:bg-white/10"
     }`,
     link: "bg-transparent text-[#e22b35] rounded-none underline underline-offset-4 hover:opacity-80 type-link-md",
   };

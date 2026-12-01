@@ -58,7 +58,7 @@ export function ArchitectureSection() {
   return (
     <section
       id="architecture"
-      className="w-full bg-[#131314] border-b border-[#374151] py-20 lg:py-[126px]"
+      className="w-full bg-[#000000] border-b border-[#262626] py-20 lg:py-[126px]"
     >
       <div className="editorial-container">
         <div className="flex flex-col gap-6 mb-14 max-w-4xl">

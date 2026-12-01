@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-[#131314] text-[#F5F5F5] antialiased">
+      <body className="min-h-screen bg-[#000000] text-[#F5F5F5] antialiased">
         {children}
       </body>
     </html>

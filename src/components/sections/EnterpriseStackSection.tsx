@@ -88,52 +88,98 @@ export function EnterpriseStackSection() {
     window.scrollTo({ top: targetTop, behavior: "smooth" });
   };
 
-  const current = ITEMS[activeIndex];
   const dialStepDeg = 24;
 
   return (
     <section
       ref={sectionRef}
       aria-label="Built for Enterprise"
-      className="relative w-full bg-[#0B0C0F] border-b border-[#262626] lg:h-[300vh]"
+      className="relative z-20 w-full bg-[#000000] lg:h-[320vh]"
     >
-      {/* Sticky Full-Screen Desktop Stage with Textured + Illustrated Backdrop */}
+      {/* Feathered Top Curtain Edge for Smooth Video-Like Overlap */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+        }}
+      />
+      {/* Top-Left Continuous Glow Receiving from PartnerTrustSection */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+        style={{
+          background:
+            "radial-gradient(ellipse 820px 520px at 0% 0%, rgba(226, 43, 53, 0.28) 0%, rgba(120, 16, 28, 0.16) 38%, transparent 75%)",
+        }}
+      />
+
+      {/* Sticky Full-Screen Stage */}
       <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center overflow-hidden py-20 lg:py-0">
-        {/* Background Layer 1: Subtle Crimson & Slate Radial Atmosphere */}
+        {/* Background Layer 1: Deep Dark Charcoal + Lower-Right Brand Red Glow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 65% 55% at 15% 50%, rgba(226, 43, 53, 0.08) 0%, transparent 65%), radial-gradient(ellipse 55% 60% at 85% 50%, rgba(30, 41, 59, 0.28) 0%, transparent 70%)",
+              "radial-gradient(ellipse 68% 72% at 86% 74%, rgba(226, 43, 53, 0.56) 0%, rgba(155, 20, 28, 0.34) 42%, rgba(55, 8, 12, 0.18) 72%, transparent 100%), linear-gradient(180deg, #000000 0%, #0C0506 48%, #080304 85%, #000000 100%)",
           }}
         />
-        {/* Background Layer 2: Subtle Architectural Dot-Grid Texture */}
+
+        {/* Background Layer 2: Top-Right Corner Square Grid with Subtle Scroll Parallax */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.18]"
+          className="pointer-events-none absolute right-0 top-0 w-[460px] h-[380px] opacity-[0.55] transition-transform duration-700 ease-out"
           style={{
+            transform: `translateY(${activeIndex * -8}px)`,
             backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
+              "linear-gradient(to right, rgba(226, 43, 53, 0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 43, 53, 0.5) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+            maskImage:
+              "radial-gradient(ellipse 85% 85% at 100% 0%, black 15%, transparent 75%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 85% 85% at 100% 0%, black 15%, transparent 75%)",
           }}
         />
-        {/* Background Layer 3: Film-Grain Texture */}
+
+        {/* Background Layer 3: Bottom-Left Corner Square Grid with Subtle Scroll Parallax */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
+          className="pointer-events-none absolute left-0 bottom-0 w-[460px] h-[380px] opacity-[0.55] transition-transform duration-700 ease-out"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-            backgroundRepeat: "repeat",
-            backgroundSize: "180px 180px",
+            transform: `translateY(${activeIndex * 8}px)`,
+            backgroundImage:
+              "linear-gradient(to right, rgba(226, 43, 53, 0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 43, 53, 0.5) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+            maskImage:
+              "radial-gradient(ellipse 85% 85% at 0% 100%, black 15%, transparent 75%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 85% 85% at 0% 100%, black 15%, transparent 75%)",
+          }}
+        />
+
+        {/* Background Layer 4: Unified Film-Grain Texture */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay bg-film-grain"
+        />
+
+        {/* Bottom Seamless Fade Into Pure Black */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 z-[1]"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
           }}
         />
 
         <div className="relative z-10 w-full flex items-center justify-between gap-8 pr-6 sm:pr-10 lg:pr-12">
-          {/* Left: Giant Cropped Rotating Circular Dial */}
+          {/* Left: Smoothly Rotating Circular Dial (01 -> 02 -> 03 -> 04) */}
           <div className="hidden lg:flex items-center relative w-[220px] xl:w-[260px] h-[560px] shrink-0">
             <div
-              className="absolute right-8 top-1/2 w-[520px] h-[520px] rounded-full border border-white/15 transition-transform duration-700 ease-out"
+              className="absolute right-8 top-1/2 w-[520px] h-[520px] rounded-full border border-white/15 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 transform: `translateY(-50%) rotate(${-activeIndex * dialStepDeg}deg)`,
               }}
@@ -156,17 +202,17 @@ export function EnterpriseStackSection() {
                   >
                     <div className="ml-[256px] flex items-center gap-3">
                       <span
-                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        className={`w-2 h-2 rounded-full transition-all duration-500 ${
                           isActive
                             ? "bg-[#e22b35] scale-100 opacity-100"
                             : "bg-[#374151] scale-75 opacity-0"
                         }`}
                       />
                       <span
-                        className={`tracking-tight transition-all duration-300 ${
+                        className={`tracking-tight transition-all duration-500 ${
                           isActive
                             ? "text-[44px] xl:text-[52px] font-black text-[#ffffff] leading-none"
-                            : "text-[18px] xl:text-[20px] font-light text-[#525866] hover:text-[#9AA3A6] leading-none"
+                            : "text-[18px] xl:text-[20px] font-light text-[#64748B] hover:text-[#cbd5e1] leading-none"
                         }`}
                       >
                         {item.num}
@@ -178,106 +224,158 @@ export function EnterpriseStackSection() {
             </div>
           </div>
 
-          {/* Center: Editorial Headline, Description, Bold Borderless Metrics & Light CTA */}
+          {/* Center: Clean Discrete Step Crossfade (Zero Ghost Text Overlap) */}
           <div className="flex-1 px-6 sm:px-10 lg:px-4 max-w-[580px]">
-            <div
-              key={current.num}
-              className="flex flex-col gap-6"
-              style={{ animation: "fade-emerge 360ms ease-out both" }}
-            >
-              {/* Mobile Step Switcher */}
-              <div className="flex lg:hidden items-center gap-3">
-                {ITEMS.map((item, idx) => (
-                  <button
+            {/* Mobile Step Switcher */}
+            <div className="flex lg:hidden items-center gap-3 mb-6">
+              {ITEMS.map((item, idx) => (
+                <button
+                  key={item.num}
+                  type="button"
+                  onClick={() => jumpTo(idx)}
+                  className={`px-3 py-1 text-[12px] font-mono border rounded-full cursor-pointer ${
+                    idx === activeIndex
+                      ? "border-[#e22b35] text-[#ffffff] bg-[#e22b35]/20"
+                      : "border-[#374151] text-[#9AA3A6]"
+                  }`}
+                >
+                  {item.num}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative min-h-[340px] sm:min-h-[360px]">
+              {ITEMS.map((item, idx) => {
+                const isActive = idx === activeIndex;
+                const isPast = idx < activeIndex;
+
+                return (
+                  <div
                     key={item.num}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className={`px-3 py-1 text-[12px] font-mono border rounded-full cursor-pointer ${
-                      idx === activeIndex
-                        ? "border-[#e22b35] text-[#ffffff] bg-[#e22b35]/15"
-                        : "border-[#374151] text-[#9AA3A6]"
+                    aria-hidden={!isActive}
+                    className={`inset-0 flex flex-col justify-center gap-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      idx === 0 ? "relative" : "absolute"
+                    } ${
+                      isActive
+                        ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                        : isPast
+                          ? "opacity-0 -translate-y-6 scale-[0.98] pointer-events-none"
+                          : "opacity-0 translate-y-6 scale-[0.98] pointer-events-none"
                     }`}
                   >
-                    {item.num}
-                  </button>
-                ))}
-              </div>
-
-              <h2 className="text-[36px] sm:text-[46px] lg:text-[54px] font-black leading-[1.06] tracking-[-0.025em] text-[#ffffff]">
-                <span className="block">{current.headline[0]}</span>
-                <span className="block text-[#e22b35]">{current.headline[1]}</span>
-              </h2>
-
-              <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#c6cccd] max-w-[460px]">
-                {current.description}
-              </p>
-
-              {/* Bold Borderless Metrics Strip (No Pill Boxes) */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 border-t border-white/10">
-                {current.metrics.map((metric, i) => (
-                  <React.Fragment key={metric}>
-                    <span className="text-[15px] font-bold tracking-tight text-[#ffffff]">
-                      {metric}
-                    </span>
-                    {i < current.metrics.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="text-[#525866] font-light"
-                      >
-                        /
+                    <h2 className="text-[36px] sm:text-[46px] lg:text-[54px] font-black leading-[1.06] tracking-[-0.025em] text-[#ffffff]">
+                      <span className="block">{item.headline[0]}</span>
+                      <span className="block text-[#e22b35]">
+                        {item.headline[1]}
                       </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
+                    </h2>
 
-              {/* Light Text Learn More Link */}
-              <div className="pt-1">
-                {current.external ? (
-                  <a
-                    href={current.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] hover:text-[#ffffff] transition-colors"
-                  >
-                    <span>Learn more</span>
-                    <ArrowRight className="w-4 h-4 text-[#E5E7EB]" />
-                  </a>
-                ) : (
-                  <Link
-                    href={current.href}
-                    className="inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] hover:text-[#ffffff] transition-colors"
-                  >
-                    <span>Learn more</span>
-                    <ArrowRight className="w-4 h-4 text-[#E5E7EB]" />
-                  </Link>
-                )}
-              </div>
+                    <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#c6cccd] max-w-[460px]">
+                      {item.description}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 border-t border-white/15">
+                      {item.metrics.map((metric, i) => (
+                        <React.Fragment key={metric}>
+                          <span className="text-[15px] font-bold tracking-tight text-[#ffffff]">
+                            {metric}
+                          </span>
+                          {i < item.metrics.length - 1 && (
+                            <span
+                              aria-hidden="true"
+                              className="text-[#64748B] font-light"
+                            >
+                              /
+                            </span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+
+                    <div className="pt-1">
+                      {item.external ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] hover:text-[#ffffff] transition-colors"
+                        >
+                          <span>Learn more</span>
+                          <ArrowRight className="w-4 h-4 text-[#E5E7EB]" />
+                        </a>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          className="inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] hover:text-[#ffffff] transition-colors"
+                        >
+                          <span>Learn more</span>
+                          <ArrowRight className="w-4 h-4 text-[#E5E7EB]" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Right: Non-AI Editorial Photography Frame */}
-          <div className="hidden lg:block w-[320px] xl:w-[380px] shrink-0">
-            <div className="relative h-[400px] xl:h-[440px] w-full rounded-[12px] border border-white/15 overflow-hidden bg-[#131314]">
-              <img
-                key={current.num}
-                src={current.image}
-                alt={current.imageCaption}
-                className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
-                style={{ animation: "fade-emerge 400ms ease-out both" }}
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0B0C0F]/90 via-transparent to-[#0B0C0F]/20"
-              />
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#c6cccd]">
-                  {current.imageCaption}
-                </span>
-                <span className="text-[11px] font-mono text-[#e22b35]">
-                  {current.num}
-                </span>
-              </div>
+          {/* Right: Smooth Cross-Dissolve Photo Frame with Aesthetic Line Pattern Behind */}
+          <div className="hidden lg:block relative w-[320px] xl:w-[380px] shrink-0">
+            {/* Aesthetic Diagonal Line Pattern + Framing Ticks Behind Image */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -inset-12 z-0"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(135deg, rgba(226, 43, 53, 0.24) 0px, rgba(226, 43, 53, 0.24) 1px, transparent 1px, transparent 14px)",
+                maskImage:
+                  "radial-gradient(ellipse 78% 78% at 50% 50%, black 28%, transparent 78%)",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 78% 78% at 50% 50%, black 28%, transparent 78%)",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-3 -left-3 w-6 h-6 border-t border-l border-[#e22b35]/60 z-0"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-3 -right-3 w-6 h-6 border-b border-r border-[#e22b35]/60 z-0"
+            />
+
+            <div className="relative z-10 h-[400px] xl:h-[440px] w-full rounded-[16px] border border-white/20 overflow-hidden bg-[#14171C]/65 backdrop-blur-xl">
+              {ITEMS.map((item, idx) => {
+                const isActive = idx === activeIndex;
+
+                return (
+                  <div
+                    key={item.num}
+                    className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive
+                        ? "opacity-100 scale-100"
+                        : "opacity-0 scale-105 pointer-events-none"
+                    }`}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.imageCaption}
+                      className="w-full h-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-[#090A10]/90 via-transparent to-[#090A10]/20"
+                    />
+                    <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#c6cccd]">
+                        {item.imageCaption}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#e22b35]">
+                        {item.num}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

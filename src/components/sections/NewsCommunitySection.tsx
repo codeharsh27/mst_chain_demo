@@ -110,7 +110,7 @@ export function NewsCommunitySection() {
   return (
     <section
       aria-label="News, Blog, and Community"
-      className="w-full bg-[#1A1B1D] border-b border-[#374151] py-20 lg:py-[126px]"
+      className="w-full bg-[#000000] border-b border-[#262626] py-20 lg:py-[126px]"
     >
       <div className="editorial-container flex flex-col gap-12">
         {/* Top Row: Headline + Tab Switcher + View All CTA */}
@@ -167,21 +167,29 @@ export function NewsCommunitySection() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="group bg-[#131314] border border-[#374151] hover:border-[#e22b35] rounded-[4px] p-7 flex flex-col justify-between gap-8 transition-colors"
+                className="group relative overflow-hidden bg-[#0E0F12] border border-[#26272B] hover:border-[#e22b35]/60 rounded-[12px] p-7 flex flex-col justify-between gap-8 transition-all duration-300 hover:-translate-y-1.5"
               >
-                <div className="flex flex-col gap-3">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#e22b35]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(14,15,18,0) 0%, rgba(226,43,53,0.3) 55%, rgba(226,43,53,0.88) 100%)",
+                  }}
+                />
+                <div className="relative z-10 flex flex-col gap-3">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#e22b35] group-hover:text-[#ffffff] transition-colors">
                     {item.tag}
                   </span>
                   <h3 className="text-[24px] xl:text-[28px] font-bold leading-tight text-[#ffffff]">
                     {item.title}
                   </h3>
-                  <p className="type-body-sm text-[#c6cccd]">
+                  <p className="type-body-sm text-[#c6cccd] group-hover:text-[#ffffff]/90 transition-colors">
                     {item.description}
                   </p>
                 </div>
 
-                <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#ffffff] group-hover:text-[#e22b35] transition-colors">
+                <span className="relative z-10 inline-flex items-center gap-2 text-[13px] font-medium text-[#ffffff] transition-colors">
                   <span>{item.cta}</span>
                   <ArrowRight className="w-4 h-4" />
                 </span>
@@ -193,10 +201,18 @@ export function NewsCommunitySection() {
             {activeCards.map((card) => (
               <article
                 key={card.title}
-                className="bg-[#131314] border border-[#374151] rounded-[4px] overflow-hidden flex flex-col justify-between"
+                className="group relative overflow-hidden bg-[#0E0F12] border border-[#26272B] hover:border-[#e22b35]/60 rounded-[12px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5"
               >
-                <div>
-                  <div className="relative h-48 w-full border-b border-[#374151] overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(14,15,18,0) 20%, rgba(226,43,53,0.28) 65%, rgba(226,43,53,0.85) 100%)",
+                  }}
+                />
+                <div className="relative z-10">
+                  <div className="relative h-48 w-full border-b border-[#26272B] overflow-hidden">
                     <img
                       src={card.image}
                       alt={card.title}
@@ -204,35 +220,37 @@ export function NewsCommunitySection() {
                     />
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#131314]/80 via-transparent to-transparent"
+                      className="absolute inset-0 bg-gradient-to-t from-[#0E0F12]/80 via-transparent to-transparent"
                     />
                   </div>
 
                   <div className="p-6 flex flex-col gap-3">
                     <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-medium uppercase tracking-wider text-[#e22b35]">
+                      <span className="font-medium uppercase tracking-wider text-[#e22b35] group-hover:text-[#ffffff] transition-colors">
                         {card.tag}
                       </span>
-                      <span className="text-[#9AA3A6]">{card.date}</span>
+                      <span className="text-[#9AA3A6] group-hover:text-[#ffffff]/80 transition-colors">
+                        {card.date}
+                      </span>
                     </div>
 
                     <h3 className="text-[20px] font-bold leading-snug text-[#ffffff]">
                       {card.title}
                     </h3>
 
-                    <p className="type-body-sm text-[#c6cccd]">
+                    <p className="type-body-sm text-[#c6cccd] group-hover:text-[#ffffff]/90 transition-colors">
                       {card.summary}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-6 pb-6 pt-3 border-t border-[#374151]/60">
+                <div className="relative z-10 px-6 pb-6 pt-3 border-t border-[#26272B]">
                   {"external" in card && card.external ? (
                     <a
                       href={card.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#e22b35] hover:opacity-80 transition-opacity"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#e22b35] group-hover:text-[#ffffff] transition-colors"
                     >
                       <span>Read more</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -240,7 +258,7 @@ export function NewsCommunitySection() {
                   ) : (
                     <Link
                       href={card.href}
-                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#e22b35] hover:opacity-80 transition-opacity"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#e22b35] group-hover:text-[#ffffff] transition-colors"
                     >
                       <span>Read more</span>
                       <ArrowRight className="w-3.5 h-3.5" />

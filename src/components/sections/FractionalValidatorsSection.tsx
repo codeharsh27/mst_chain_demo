@@ -27,7 +27,7 @@ const VALIDATOR_FEATURES = [
 
 export function FractionalValidatorsSection() {
   return (
-    <section className="w-full bg-[#1A1B1C] border-b border-[#374151] py-20 lg:py-[126px]">
+    <section className="w-full bg-[#000000] border-b border-[#262626] py-20 lg:py-[126px]">
       <div className="editorial-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Sticky Editorial Callout */}

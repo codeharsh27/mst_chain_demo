@@ -357,7 +357,7 @@ export function Header() {
       >
         <div
           className={`flex items-center justify-between transition-all duration-300 ${
-            scrolled ? "h-14" : "h-16"
+            scrolled ? "h-16" : "h-24"
           }`}
         >
           {/* Brand Logo */}
@@ -370,7 +370,7 @@ export function Header() {
               src="/images/assets/mst_logo.png"
               alt="MST Blockchain"
               className={`w-auto object-contain transition-all duration-300 ${
-                scrolled ? "h-10" : "h-10 sm:h-12"
+                scrolled ? "h-12" : "h-16 sm:h-20"
               }`}
             />
           </Link>
