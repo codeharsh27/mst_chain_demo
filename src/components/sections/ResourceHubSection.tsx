@@ -249,7 +249,7 @@ export function ResourceHubSection() {
               }`}
             >
               <BrandButton href="/developers" tone="light" size="default">
-                Visit The Resource Hub
+                Visit Build MST
               </BrandButton>
             </div>
           </div>
