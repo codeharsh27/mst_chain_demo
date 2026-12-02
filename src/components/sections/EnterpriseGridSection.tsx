@@ -13,6 +13,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { BrandButton } from "@/components/ui/Button";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const CARDS = [
   {
@@ -20,7 +21,7 @@ const CARDS = [
     overlayTitle: "Scaling PoSA\nPast 4,000+ TPS",
     description:
       "News · Parlia consensus optimizations deliver three-second block finality and ~0.001 MSTC predictable fees for production enterprise rails.",
-    image: "/images/section-architecture.jpg",
+    image: "/images/section-developers.jpg",
     icon: Newspaper,
     href: "/enterprise",
   },
@@ -38,7 +39,7 @@ const CARDS = [
     overlayTitle: "Mobile & Social\n1-Tap Onboarding",
     description:
       "Product Blog · Why mobile-number and social login onboarding removes wallet friction and unlocks mainstream consumer adoption.",
-    image: "/images/section-enterprise.jpg",
+    image: "/images/section-developers.jpg",
     icon: Smartphone,
     href: "/developers",
   },
@@ -47,7 +48,7 @@ const CARDS = [
     overlayTitle: "Fractional\nValidator Economy",
     description:
       "Community · Participate in transparent on-chain fractional node ownership and earn daily validation rewards without server overhead.",
-    image: "/images/section-validators.jpg",
+    image: "/images/section-developers.jpg",
     icon: ShieldCheck,
     href: "/validators",
   },
@@ -65,13 +66,14 @@ const CARDS = [
     overlayTitle: "Meet MST\nBuilders Worldwide",
     description:
       "Community · Join MST Chain builder summits, regional hackathons, and ambassador chapters across developer campuses.",
-    image: "/images/section-enterprise.jpg",
+    image: "/images/section-developers.jpg",
     icon: Calendar,
     href: "/validators",
   },
 ];
 
 export function EnterpriseGridSection() {
+  const { isLight } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -133,24 +135,26 @@ export function EnterpriseGridSection() {
       aria-label="Blog and Community"
       className="relative z-40 w-full bg-[#000000] lg:h-[260vh]"
     >
-      {/* Feathered Top Curtain Edge for Smooth Video-Like Overlap */}
+      {/* Feathered Top Curtain Edge */}
       <div
         aria-hidden="true"
         className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
         style={{
-          background:
-            "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          background: isLight
+            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
         }}
       />
       {/* Sticky Full-Screen Desktop Stage */}
       <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center py-20 lg:py-12 overflow-hidden">
-        {/* Calm Midnight-Slate Ambient Wash Behind Glass Cards */}
+        {/* Ambient Wash Behind Glass Cards */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              "radial-gradient(ellipse 75% 60% at 58% 55%, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.45) 50%, transparent 82%)",
+            background: isLight
+              ? "radial-gradient(ellipse 75% 60% at 58% 55%, rgba(226, 43, 53, 0.06) 0%, rgba(15, 23, 42, 0.03) 50%, transparent 82%)"
+              : "radial-gradient(ellipse 75% 60% at 58% 55%, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.45) 50%, transparent 82%)",
           }}
         />
 
@@ -195,8 +199,8 @@ export function EnterpriseGridSection() {
         <div className="relative z-10 editorial-container flex flex-col gap-10">
           {/* Top Header Row: "Blog & Community" Left | "View All" BrandButton Right */}
           <div className="flex flex-wrap items-center justify-between gap-6">
-            <h2 className="text-[40px] sm:text-[52px] lg:text-[62px] font-medium leading-none tracking-[-0.025em] text-[#ffffff]">
-              Blog &amp; Community
+            <h2 className="text-[32px] sm:text-[42px] lg:text-[48px] font-black uppercase leading-[1.06] tracking-[-0.025em] text-[#ffffff]">
+              Blog &amp; <span className="text-[#e22b35]">Community</span>
             </h2>
 
             <BrandButton href="/enterprise" tone="light" size="compact">
@@ -226,7 +230,11 @@ export function EnterpriseGridSection() {
                   onClick={() => selectCard(activeIndex - 1)}
                   disabled={activeIndex === 0}
                   aria-label="Previous card"
-                  className="w-9 h-9 rounded-[9px] border border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer"
+                  className={`w-9 h-9 rounded-[9px] border disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer ${
+                    isLight
+                      ? "border-black/15 bg-white text-[#111318] hover:border-[#e22b35] hover:bg-[#e22b35] hover:text-white"
+                      : "border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff]"
+                  }`}
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -235,7 +243,11 @@ export function EnterpriseGridSection() {
                   onClick={() => selectCard(activeIndex + 1)}
                   disabled={activeIndex === CARDS.length - 1}
                   aria-label="Next card"
-                  className="w-9 h-9 rounded-[9px] border border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer"
+                  className={`w-9 h-9 rounded-[9px] border disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer ${
+                    isLight
+                      ? "border-black/15 bg-white text-[#111318] hover:border-[#e22b35] hover:bg-[#e22b35] hover:text-white"
+                      : "border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff]"
+                  }`}
                 >
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -264,9 +276,13 @@ export function EnterpriseGridSection() {
                         }
                       }}
                       className={`group relative w-[280px] sm:w-[300px] h-[390px] shrink-0 rounded-[16px] border backdrop-blur-xl transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between p-5 ${
-                        isActive
-                          ? "bg-[#191D24]/75 border-white/25"
-                          : "bg-[#14171C]/60 border-white/15 hover:border-[#e22b35]/60"
+                        isLight
+                          ? isActive
+                            ? "bg-white border-black/15 shadow-[0_16px_44px_rgba(15,23,42,0.1)]"
+                            : "bg-white/85 border-black/10 hover:border-[#e22b35]/60 shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
+                          : isActive
+                            ? "bg-[#191D24]/75 border-white/25"
+                            : "bg-[#14171C]/60 border-white/15 hover:border-[#e22b35]/60"
                       }`}
                     >
                       {/* Subtle Bottom-Up Hover Gradient */}
@@ -279,62 +295,37 @@ export function EnterpriseGridSection() {
                         }}
                       />
 
-                      {isActive ? (
-                        /* Active Card Layout (Top Cutout Icon + Photo Banner + Divider + Copy) */
-                        <>
-                          <div className="relative z-10 flex flex-col gap-5">
-                            <div className="relative h-[165px] w-full rounded-[12px] overflow-hidden bg-[#1D2432]">
-                              <img
-                                src={card.image}
-                                alt={card.title}
-                                className="w-full h-full object-cover"
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="absolute inset-0 bg-gradient-to-t from-[#0D1117]/85 via-[#0D1117]/35 to-transparent"
-                              />
-                              {/* Top-Left Cutout Icon Badge */}
-                              <div className="absolute top-0 left-0 bg-[#15161A] pr-3 pb-3 rounded-br-[12px]">
-                                <span className="w-8 h-8 rounded-[6px] border border-[#374151] bg-[#101114] flex items-center justify-center text-[#ffffff]">
-                                  <Icon className="w-4 h-4" strokeWidth={1.5} />
-                                </span>
-                              </div>
-                              {/* Overlay Photo Headline */}
-                              <p className="absolute bottom-3.5 left-4 right-4 text-[16px] font-semibold leading-tight text-[#ffffff] whitespace-pre-line">
-                                {card.overlayTitle}
-                              </p>
-                            </div>
+                      {/* All Cards Always Display Their Top Image Banner, Icon Badge, Overlay Title & Copy */}
+                      <div className="relative z-10 flex flex-col gap-5">
+                        <div className="theme-keep-dark relative h-[160px] w-full rounded-[12px] overflow-hidden bg-[#1D2432]">
+                          <img
+                            src={card.image}
+                            alt={card.title}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-gradient-to-t from-[#0D1117]/85 via-[#0D1117]/35 to-transparent"
+                          />
+                          {/* Top-Left Cutout Icon Badge */}
+                          <div className="absolute top-0 left-0 bg-[#15161A] pr-3 pb-3 rounded-br-[12px]">
+                            <span className="w-8 h-8 rounded-[6px] border border-[#374151] bg-[#101114] flex items-center justify-center text-[#ffffff]">
+                              <Icon className="w-4 h-4" strokeWidth={1.5} />
+                            </span>
                           </div>
+                          {/* Overlay Photo Headline */}
+                          <p className="absolute bottom-3.5 left-4 right-4 text-[16px] font-semibold leading-tight text-[#ffffff] whitespace-pre-line">
+                            {card.overlayTitle}
+                          </p>
+                        </div>
+                      </div>
 
-                          <div className="relative z-10 flex flex-col gap-3 pt-4">
-                            <span className="w-5 h-[1px] bg-[#525866]" />
-                            <p className="text-[12px] leading-[1.55] text-[#c6cccd]">
-                              {card.description}
-                            </p>
-                          </div>
-                        </>
-                      ) : (
-                        /* Inactive Card Layout (Title Top + Divider + Copy + Bottom-Left Circle Icon) */
-                        <>
-                          <div className="relative z-10">
-                            <h3 className="text-[18px] font-medium leading-snug text-[#ffffff] max-w-[200px]">
-                              {card.title}
-                            </h3>
-                          </div>
-
-                          <div className="relative z-10 flex flex-col gap-4 mt-auto">
-                            <span className="w-5 h-[1px] bg-[#525866]" />
-                            <p className="text-[12px] leading-[1.55] text-[#9AA3A6]">
-                              {card.description}
-                            </p>
-                            <div className="pt-1">
-                              <span className="w-8 h-8 rounded-full bg-[#1A1B1E] border border-[#2D3139] flex items-center justify-center text-[#c6cccd] group-hover:border-[#e22b35] group-hover:text-[#ffffff] transition-colors">
-                                <Icon className="w-4 h-4" strokeWidth={1.5} />
-                              </span>
-                            </div>
-                          </div>
-                        </>
-                      )}
+                      <div className="relative z-10 flex flex-col gap-3 pt-4">
+                        <span className="w-5 h-[1px] bg-[#525866]" />
+                        <p className="text-[12.5px] leading-[1.55] text-[#c6cccd]">
+                          {card.description}
+                        </p>
+                      </div>
                     </div>
                   );
                 })}
@@ -361,13 +352,14 @@ export function EnterpriseGridSection() {
             </div>
           </div>
         </div>
-        {/* Bottom Seamless Fade Into Pure Black */}
+        {/* Bottom Seamless Fade */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
           style={{
-            background:
-              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+            background: isLight
+              ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+              : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
           }}
         />
       </div>

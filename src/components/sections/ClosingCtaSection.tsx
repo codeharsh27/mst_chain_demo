@@ -2,8 +2,10 @@
 
 import React, { useEffect, useRef } from "react";
 import { BrandButton } from "@/components/ui/Button";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 export function ClosingCtaSection() {
+  const { isLight } = useTheme();
   const cardRef = useRef<HTMLDivElement>(null);
   const pixelCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -192,19 +194,20 @@ export function ClosingCtaSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay bg-film-grain"
       />
-      {/* Feathered Top Curtain Edge for Smooth Video-Like Overlap */}
+      {/* Feathered Top Curtain Edge */}
       <div
         aria-hidden="true"
         className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24"
         style={{
-          background:
-            "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          background: isLight
+            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
         }}
       />
       <div className="editorial-container">
         <div
           ref={cardRef}
-          className="relative rounded-[16px] border border-white/20 backdrop-blur-xl overflow-hidden p-10 sm:p-14 lg:p-16"
+          className="theme-keep-dark relative rounded-[16px] border border-white/20 backdrop-blur-xl overflow-hidden p-10 sm:p-14 lg:p-16"
           style={{
             background:
               "linear-gradient(135deg, #E22B35 0%, #B8141E 50%, #7A0810 100%)",
@@ -220,7 +223,7 @@ export function ClosingCtaSection() {
 
           {/* Left Content */}
           <div className="relative z-10 max-w-[540px] flex flex-col gap-5">
-            <h2 className="text-[36px] sm:text-[46px] lg:text-[54px] font-bold leading-[1.06] tracking-[-0.025em]">
+            <h2 className="text-[36px] sm:text-[46px] lg:text-[54px] font-bold uppercase leading-[1.06] tracking-[-0.025em]">
               <span className="block text-[#ffffff]">Ready to build</span>
               <span className="block text-white/75 font-medium">
                 what&apos;s next?

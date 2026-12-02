@@ -11,7 +11,7 @@ import { ClosingCtaSection } from "@/components/sections/ClosingCtaSection";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#000000] text-[#F5F5F5]">
+    <div className="min-h-screen flex flex-col bg-[#000000] text-[#F5F5F5] theme-page-shell">
       <Header />
       <main className="flex-1 overflow-x-clip">
         <HeroSection />

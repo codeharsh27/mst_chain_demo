@@ -139,7 +139,7 @@ export function BrandButton({
 
   const surfaceClass =
     tone === "dark"
-      ? "bg-[#18191C] text-[#ffffff] border border-white/20 hover:border-[#e22b35]"
+      ? "theme-keep-dark bg-[#18191C] text-[#ffffff] border border-white/20 hover:border-[#e22b35]"
       : "bg-[#ffffff] text-[#131314] border border-[#131314]/25 hover:border-[#e22b35] shadow-xs";
 
   const baseClass = `group/btn relative inline-flex items-center justify-between overflow-hidden rounded-[10px] font-semibold tracking-[-0.01em] whitespace-nowrap cursor-pointer select-none transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e22b35] ${sizeConfig.outer} ${surfaceClass} ${className}`;
@@ -170,7 +170,7 @@ export function BrandButton({
       </span>
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute top-[3px] bottom-[3px] z-10 flex items-center justify-center text-[#ffffff] transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${sizeConfig.iconWrap}`}
+        className={`theme-keep-dark pointer-events-none absolute top-[3px] bottom-[3px] z-10 flex items-center justify-center text-[#ffffff] transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${sizeConfig.iconWrap}`}
       >
         <PixelArrow className="w-3.5 h-3.5" />
       </span>

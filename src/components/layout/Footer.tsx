@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+/<=>?@";
 
@@ -85,7 +86,9 @@ function ScrambleFooterLink({
       />
       <span
         className={`transition-colors duration-300 ${
-          isHovered ? "text-[#ffffff]" : "text-[#8E94A0]"
+          isHovered
+            ? "text-[#ffffff]"
+            : "text-[#8E94A0]"
         }`}
       >
         {displayText}
@@ -147,6 +150,7 @@ const LEGAL_LINKS = [
 ];
 
 export function Footer() {
+  const { isLight } = useTheme();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -163,11 +167,22 @@ export function Footer() {
         {/* Top Brand + Structured Newsletter Bar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-12 border-b border-white/10">
           <div className="flex flex-col gap-3 max-w-[380px]">
-            <Link href="/" className="inline-flex w-fit items-center">
+            <Link
+              href="/"
+              className="inline-flex w-fit items-center transition-all duration-300"
+            >
               <img
-                src="/images/assets/mst_logo.png"
+                src={
+                  isLight
+                    ? "/images/assets/mst_light_logo.png"
+                    : "/images/assets/mst_logo.png"
+                }
                 alt="MST Blockchain"
-                className="h-16 w-auto object-contain brightness-125 contrast-110 drop-shadow-[0_0_10px_rgba(226,43,53,0.35)]"
+                className={`h-16 w-auto object-contain transition-all duration-300 ${
+                  isLight
+                    ? ""
+                    : "brightness-125 contrast-110 drop-shadow-[0_0_10px_rgba(226,43,53,0.35)]"
+                }`}
               />
             </Link>
             <p className="text-[14px] leading-[1.55] text-[#9CA3AF]">

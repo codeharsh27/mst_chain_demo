@@ -13,7 +13,7 @@ const NEWS_CARDS = [
     title: "MST Chain Scales PoSA Throughput Past 4,000+ TPS for Enterprise Rails",
     summary:
       "Parlia consensus optimizations deliver three-second block finality and ~0.001 MSTC predictable fees for production workloads.",
-    image: "/images/section-architecture.jpg",
+    image: "/images/section-developers.jpg",
     href: "/#architecture",
   },
   {
@@ -22,7 +22,7 @@ const NEWS_CARDS = [
     title: "Blockscout-Powered MST Scan Expands Real-Time Contract Verification",
     summary:
       "Builders and institutions gain full source-code auditing and transparent fractional validator tracking across Mainnet and Testnet.",
-    image: "/images/section-validators.jpg",
+    image: "/images/section-developers.jpg",
     href: "https://mstscan.com",
     external: true,
   },
@@ -32,7 +32,7 @@ const NEWS_CARDS = [
     title: "On-Chain Certificate Verification Achieves Sub-2-Second QR Validation",
     summary:
       "Universities and enterprise issuers deploy tamper-proof digital credentials with instant public verification.",
-    image: "/images/section-enterprise.jpg",
+    image: "/images/section-developers.jpg",
     href: "/enterprise",
   },
 ];
@@ -53,7 +53,7 @@ const BLOG_CARDS = [
     title: "Removing Seed-Phrase Friction with the SARAL Protocol SDK",
     summary:
       "Why mobile-number and social login onboarding unlocks mainstream consumer adoption for enterprise dApps.",
-    image: "/images/section-enterprise.jpg",
+    image: "/images/section-developers.jpg",
     href: "/developers",
   },
   {
@@ -62,7 +62,7 @@ const BLOG_CARDS = [
     title: "Designing the Fractional Validator Economy on Proof of Staked Authority",
     summary:
       "Lowering infrastructure barriers so participants can share network validation rewards without managing dedicated servers.",
-    image: "/images/section-validators.jpg",
+    image: "/images/section-developers.jpg",
     href: "/validators",
   },
 ];
@@ -121,7 +121,7 @@ export function NewsCommunitySection() {
               <span className="text-[#e22b35]">on MST.</span>
             </h2>
 
-            {/* Three Tabs: News · Blog · Community */}
+            {/* Three Tabs: News Â· Blog Â· Community */}
             <div className="flex items-center gap-8" role="tablist">
               {(
                 [

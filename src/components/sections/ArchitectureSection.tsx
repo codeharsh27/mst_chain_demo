@@ -12,7 +12,7 @@ const PILLARS = [
     title: "Proof of Staked Authority (PoSA)",
     headline: "Rapid Finality with Stake-Backed Governance",
     description:
-      "Leveraging a Parlia consensus variant, MST combines the operational speed of Proof of Authority with the decentralized accountability of Delegated Proof of Stake—delivering predictable low fees and a minimal energy footprint.",
+      "Leveraging a Parlia consensus variant, MST combines the operational speed of Proof of Authority with the decentralized accountability of Delegated Proof of Stakeâ€”delivering predictable low fees and a minimal energy footprint.",
     specs: [
       { label: "Consensus Engine", value: "Parlia PoSA Hybrid" },
       { label: "Throughput Target", value: "4,000+ TPS" },

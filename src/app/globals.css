@@ -210,3 +210,119 @@
   background-image: radial-gradient(rgba(255, 255, 255, 0.45) 1.25px, transparent 1.25px);
   background-size: 24px 24px;
 }
+
+/* Smooth, gentle cross-dissolve between Night and Day themes */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html,
+body,
+.theme-page-shell,
+section,
+footer {
+  transition:
+    background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+   DAYLIGHT (LIGHT) THEME OVERRIDES
+   Scoped strictly to html[data-theme="light"] — Night (dark) mode is untouched.
+   ============================================================================ */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #f7f6f2;
+  color: #111318;
+}
+
+html[data-theme="light"] .theme-page-shell {
+  background-color: #f7f6f2;
+  color: #111318;
+}
+
+/* Base section & card surfaces in Daylight mode */
+html[data-theme="light"] section:not(.theme-keep-dark),
+html[data-theme="light"] footer {
+  background-color: #f7f6f2 !important;
+  color: #111318;
+}
+
+html[data-theme="light"] footer {
+  background-color: #f2f0ea !important;
+  border-color: rgba(17, 19, 24, 0.1) !important;
+}
+
+/* Typography contrast inside Light sections (excluding .theme-keep-dark blocks) */
+html[data-theme="light"] main :is(h1, h2, h3, h4, p, span, a, button):not(.theme-keep-dark *):not(.theme-keep-dark):not([class*="text-[#e22b35]"]):not([class*="text-[#22c55e]"]) {
+  /* Leave explicit red/green accents intact; darken pure white/light-grey text */
+}
+
+html[data-theme="light"] :is(main, footer) .text-\[\#ffffff\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#FFFFFF\]:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: #111318;
+}
+
+html[data-theme="light"] :is(main, footer) .text-\[\#F5F5F5\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#F3F4F6\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#E5E7EB\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#e5e7eb\]:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: #1f232b;
+}
+
+html[data-theme="light"] :is(main, footer) .text-\[\#c6cccd\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#C6CCCD\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#D4D4D8\]:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: #3f4652;
+}
+
+html[data-theme="light"] :is(main, footer) .text-\[\#9AA3A6\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#9CA3AF\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#8E94A0\]:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-\[\#717784\]:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: #525866;
+}
+
+html[data-theme="light"] :is(main, footer) .text-white:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: #111318;
+}
+
+html[data-theme="light"] :is(main, footer) .text-white\/85:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-white\/80:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: rgba(17, 19, 24, 0.85);
+}
+
+html[data-theme="light"] :is(main, footer) .text-white\/45:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .text-white\/50:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  color: rgba(17, 19, 24, 0.55);
+}
+
+/* Hairline borders in Light mode */
+html[data-theme="light"] :is(main, footer) .border-white\/10:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .border-white\/12:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .border-white\/15:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .border-white\/20:not(.theme-keep-dark):not(.theme-keep-dark *),
+html[data-theme="light"] :is(main, footer) .border-white\/25:not(.theme-keep-dark):not(.theme-keep-dark *) {
+  border-color: rgba(17, 19, 24, 0.12);
+}
+
+html[data-theme="light"] :is(main, footer) .divide-white\/10:not(.theme-keep-dark):not(.theme-keep-dark *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(17, 19, 24, 0.1);
+}
+
+html[data-theme="light"] .bg-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(17, 19, 24, 0.05) 0px,
+    rgba(17, 19, 24, 0.05) 1px,
+    transparent 1px,
+    transparent 32px
+  );
+}
+
+html[data-theme="light"] .bg-micro-dots {
+  background-image: radial-gradient(rgba(17, 19, 24, 0.16) 1.25px, transparent 1.25px);
+}

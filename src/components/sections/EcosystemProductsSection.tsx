@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BrandButton } from "@/components/ui/Button";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const ECOSYSTEM_PRODUCTS = [
   {
@@ -15,7 +16,7 @@ const ECOSYSTEM_PRODUCTS = [
   {
     name: "MST Buddy",
     tag: "24/7 AI",
-    image: "/images/hero-alpenglow.jpg",
+    image: "/images/section-developers.jpg",
     description:
       "An AI assistant that explains, guides, and supports you across the MST ecosystem, 24/7.",
     href: "/developers",
@@ -23,7 +24,7 @@ const ECOSYSTEM_PRODUCTS = [
   {
     name: "ChainPay",
     tag: "Payments",
-    image: "/images/section-enterprise.jpg",
+    image: "/images/section-developers.jpg",
     description:
       "A crypto payment gateway with ultra-low fees, easy integration, and developer support.",
     href: "/enterprise",
@@ -31,7 +32,7 @@ const ECOSYSTEM_PRODUCTS = [
   {
     name: "ProofEasy",
     tag: "Credentials",
-    image: "/images/section-validators.jpg",
+    image: "/images/section-developers.jpg",
     description:
       "Tamper-proof, instantly verifiable documents and credentials.",
     href: "/enterprise",
@@ -39,7 +40,7 @@ const ECOSYSTEM_PRODUCTS = [
   {
     name: "Masterstroke Academy",
     tag: "Education",
-    image: "/images/section-architecture.jpg",
+    image: "/images/section-developers.jpg",
     description:
       "Hands-on Web3 training, real projects, and learning paths.",
     href: "/about",
@@ -47,6 +48,7 @@ const ECOSYSTEM_PRODUCTS = [
 ];
 
 export function EcosystemProductsSection() {
+  const { isLight } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -122,8 +124,9 @@ export function EcosystemProductsSection() {
         aria-hidden="true"
         className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
         style={{
-          background:
-            "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          background: isLight
+            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
         }}
       />
 
@@ -134,7 +137,9 @@ export function EcosystemProductsSection() {
           className={`relative flex flex-col items-center justify-center gap-8 lg:gap-10 overflow-hidden px-5 sm:px-6 py-10 lg:py-12 will-change-[width,height,border-radius] ${
             isDesktop
               ? ""
-              : "w-[calc(100%-24px)] sm:w-[calc(100%-48px)] rounded-[24px] border border-white/15"
+              : isLight
+                ? "w-[calc(100%-24px)] sm:w-[calc(100%-48px)] rounded-[24px] border border-black/10"
+                : "w-[calc(100%-24px)] sm:w-[calc(100%-48px)] rounded-[24px] border border-white/15"
           }`}
           style={{
             ...(isDesktop
@@ -145,11 +150,14 @@ export function EcosystemProductsSection() {
                   minHeight: "640px",
                   height: expandT > 0.97 ? "100%" : `${84 + expandT * 16}vh`,
                   borderRadius: `${Math.round(28 * (1 - expandT))}px`,
-                  border: `1px solid rgba(255, 255, 255, ${0.14 * (1 - expandT)})`,
+                  border: isLight
+                    ? `1px solid rgba(17, 19, 24, ${0.1 * (1 - expandT)})`
+                    : `1px solid rgba(255, 255, 255, ${0.14 * (1 - expandT)})`,
                 }
               : {}),
-            background:
-              "radial-gradient(ellipse 78% 68% at 50% 92%, rgba(226, 43, 53, 0.44) 0%, rgba(126, 14, 22, 0.28) 42%, #0A0B0E 88%, #000000 100%)",
+            background: isLight
+              ? "radial-gradient(ellipse 78% 68% at 50% 92%, rgba(226, 43, 53, 0.14) 0%, rgba(255, 255, 255, 0.95) 55%, #F7F6F2 100%)"
+              : "radial-gradient(ellipse 78% 68% at 50% 92%, rgba(226, 43, 53, 0.44) 0%, rgba(126, 14, 22, 0.28) 42%, #0A0B0E 88%, #000000 100%)",
           }}
         >
           {/* Subtle Micro-Dot Overlay */}
@@ -160,12 +168,12 @@ export function EcosystemProductsSection() {
 
           {/* Centered Section Header — Always Clear Above Card Stage */}
           <div className="relative z-20 shrink-0 text-center max-w-2xl mx-auto">
-            <p className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.14em] text-[#e22b35]">
-              Ecosystem products
-            </p>
-            <h2 className="mt-2 text-[26px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.12] tracking-[-0.025em] text-[#ffffff]">
-              Everything you need, already built
+            <h2 className="text-[28px] sm:text-[38px] lg:text-[44px] font-black uppercase leading-[1.08] tracking-[-0.025em] text-[#ffffff]">
+              Ecosystem <span className="text-[#e22b35]">products</span>
             </h2>
+            <p className="mt-2.5 text-[15px] sm:text-[17px] lg:text-[18px] font-normal leading-[1.5] text-[#9AA3A6]">
+              Everything you need, already built
+            </p>
           </div>
 
           {/* Desktop: 5 Stacked-to-Spread Cards With Top Images */}
@@ -190,7 +198,11 @@ export function EcosystemProductsSection() {
               return (
                 <div
                   key={product.name}
-                  className="absolute w-[248px] h-[355px] rounded-[18px] bg-[#ffffff] text-[#131314] border border-white/80 shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col justify-between will-change-transform"
+                  className={`absolute w-[248px] h-[355px] rounded-[18px] bg-[#ffffff] text-[#131314] border overflow-hidden flex flex-col justify-between will-change-transform ${
+                    isLight
+                      ? "border-black/10 shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+                      : "border-white/80 shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                  }`}
                   style={{
                     zIndex,
                     opacity: cardOpacity,
@@ -198,7 +210,7 @@ export function EcosystemProductsSection() {
                   }}
                 >
                   {/* Top Image Banner */}
-                  <div className="relative h-[120px] w-full shrink-0 overflow-hidden bg-[#131417]">
+                  <div className="theme-keep-dark relative h-[120px] w-full shrink-0 overflow-hidden bg-[#131417]">
                     <img
                       src={product.image}
                       alt={product.name}
@@ -208,7 +220,7 @@ export function EcosystemProductsSection() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"
                     />
-                    <span className="absolute top-3 right-3 rounded-full bg-[#131314]/80 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#ffffff]">
+                    <span className="theme-keep-dark absolute top-3 right-3 rounded-full bg-[#131314]/80 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#ffffff]">
                       {product.tag}
                     </span>
                   </div>
@@ -281,13 +293,14 @@ export function EcosystemProductsSection() {
             ))}
           </div>
         </div>
-        {/* Bottom Seamless Fade Into Pure Black */}
+        {/* Bottom Seamless Fade */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
           style={{
-            background:
-              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+            background: isLight
+              ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+              : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
           }}
         />
       </div>

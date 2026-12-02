@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { BrandButton } from "@/components/ui/Button";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const HERO_PARTNER_LOGOS = [
   { name: "Ethereum EVM", label: "Ethereum", src: "/logos/ethereum.svg" },
@@ -32,6 +33,10 @@ interface Particle {
 }
 
 export function HeroSection() {
+  const { isLight } = useTheme();
+  const isLightRef = useRef(isLight);
+  isLightRef.current = isLight;
+
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLSpanElement>(null);
@@ -235,7 +240,9 @@ export function HeroSection() {
         p.x += p.vx;
         p.y += p.vy;
 
-        ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${p.alpha})`;
+        ctx.fillStyle = isLightRef.current
+          ? `rgba(17, 19, 24, ${Math.min(0.45, p.alpha * 0.55)})`
+          : `rgba(${p.r},${p.g},${p.b},${p.alpha})`;
         ctx.fillRect(p.x, p.y, p.size, p.size);
       }
 
@@ -326,7 +333,7 @@ export function HeroSection() {
         nextDots.push({ homeX: PAD, homeY: PAD + y, x: PAD, y: PAD + y, vx: 0, vy: 0, size: 2.2, fixed: false, phase: y * 0.06 + 0.8 });
         nextDots.push({ homeX: PAD + w, homeY: PAD + y, x: PAD + w, y: PAD + y, vx: 0, vy: 0, size: 2.2, fixed: false, phase: y * 0.06 + 2.3 });
       }
-      // 6 square anchor handles — pinned firmly to their locations
+      // 6 square anchor handles â€” pinned firmly to their locations
       const anchors = [
         [PAD, PAD],
         [PAD + w / 2, PAD],
@@ -455,8 +462,9 @@ export function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse 760px 440px at 50% 48%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.85) 100%)",
+          background: isLight
+            ? "radial-gradient(ellipse 760px 440px at 50% 48%, rgba(247, 246, 242, 0.82) 0%, rgba(247, 246, 242, 0.35) 60%, transparent 100%), linear-gradient(180deg, rgba(247, 246, 242, 0) 60%, #F7F6F2 100%)"
+            : "radial-gradient(ellipse 760px 440px at 50% 48%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.85) 100%)",
         }}
       />
 
@@ -479,7 +487,7 @@ export function HeroSection() {
           >
             <span>TECHNOLOGY</span>
 
-            {/* Red Dotted Bounding Box around "THAT SCALES WITH YOU" — stationary box; red dots repel & spring like background dots on hover */}
+            {/* Red Dotted Bounding Box around "THAT SCALES WITH YOU" â€” stationary box; red dots repel & spring like background dots on hover */}
             <span
               ref={boxRef}
               className="pointer-events-auto relative inline-flex items-center justify-center mt-3 px-6 py-2.5 select-none"
@@ -522,7 +530,11 @@ export function HeroSection() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="View live MST Chain network stats on MST Scan"
-            className="group/stats relative w-full border-y border-white/12 bg-gradient-to-b from-white/[0.035] to-transparent backdrop-blur-[2px] transition-colors duration-300 hover:border-white/25 hover:from-white/[0.055]"
+            className={`group/stats relative w-full border-y backdrop-blur-[2px] transition-colors duration-300 ${
+              isLight
+                ? "border-black/10 bg-gradient-to-b from-black/[0.03] to-transparent hover:border-black/20 hover:from-black/[0.05]"
+                : "border-white/12 bg-gradient-to-b from-white/[0.035] to-transparent hover:border-white/25 hover:from-white/[0.055]"
+            }`}
           >
             <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-stretch divide-y lg:divide-y-0 lg:divide-x divide-white/10">
               {/* Left: Network Status & Brand */}
@@ -596,7 +608,13 @@ export function HeroSection() {
 
               {/* Right: Explorer Action */}
               <div className="flex items-center justify-end px-6 py-2.5 lg:px-10">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.02em] text-white/85 transition-all duration-200 group-hover/stats:border-[#e22b35] group-hover/stats:bg-[#e22b35] group-hover/stats:text-white">
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-medium tracking-[0.02em] transition-all duration-200 group-hover/stats:border-[#e22b35] group-hover/stats:bg-[#e22b35] group-hover/stats:text-white ${
+                    isLight
+                      ? "border-black/15 bg-black/[0.04] text-[#111318]"
+                      : "border-white/15 bg-white/[0.04] text-white/85"
+                  }`}
+                >
                   <span>mstscan.com</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/stats:translate-x-0.5 group-hover/stats:-translate-y-0.5" />
                 </span>
@@ -604,7 +622,7 @@ export function HeroSection() {
             </div>
           </a>
 
-          {/* Infinite White Partner Logos Strip at End of Hero */}
+          {/* Infinite Partner Logos Strip at End of Hero */}
           <div
             className="w-full overflow-hidden pt-2"
             style={{
@@ -623,9 +641,17 @@ export function HeroSection() {
                   <img
                     src={logo.src}
                     alt={logo.name}
-                    className="h-5 w-5 object-contain brightness-0 invert drop-shadow-[0_0_8px_rgba(255,255,255,0.28)]"
+                    className={`h-5 w-5 object-contain brightness-0 ${
+                      isLight
+                        ? "opacity-80"
+                        : "invert drop-shadow-[0_0_8px_rgba(255,255,255,0.28)]"
+                    }`}
                   />
-                  <span className="text-[13px] font-semibold tracking-[-0.01em] text-[#FFFFFF]">
+                  <span
+                    className={`text-[13px] font-semibold tracking-[-0.01em] ${
+                      isLight ? "text-[#111318]" : "text-[#FFFFFF]"
+                    }`}
+                  >
                     {logo.label}
                   </span>
                 </div>
@@ -655,7 +681,7 @@ export function HeroSection() {
         {/* Right-Edge Docked "LATEST FROM MST" Pull-Tab + Slide-Out Update Card */}
         <aside
           aria-label="Latest Ecosystem Update"
-          className="pointer-events-auto group/update fixed right-0 top-1/2 -translate-y-1/2 z-40 hidden lg:flex items-center"
+          className="theme-keep-dark pointer-events-auto group/update fixed right-0 top-1/2 -translate-y-1/2 z-40 hidden lg:flex items-center"
         >
           {/* Vertical Pull-Tab (Always Visible on Right Edge) */}
           <div className="relative flex flex-col items-center justify-between py-4 px-2.5 h-[196px] rounded-l-[14px] bg-[#141518]/95 backdrop-blur-md border border-r-0 border-white/15 border-l-[3px] border-l-[#e22b35] shadow-[0_12px_36px_rgba(0,0,0,0.65)] cursor-pointer transition-transform duration-300 group-hover/update:translate-x-1">

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const ITEMS = [
   {
@@ -20,9 +21,9 @@ const ITEMS = [
     num: "02",
     headline: ["Integrates With", "What You Run"],
     description:
-      "MST is fully EVM-compatible, so your team can use Solidity, MetaMask, Remix, Hardhat, and Truffle as they are—plus WASMify to anchor existing app logic.",
+      "MST is fully EVM-compatible, so your team can use Solidity, MetaMask, Remix, Hardhat, and Truffle as they areâ€”plus WASMify to anchor existing app logic.",
     metrics: ["Solidity & EVM", "Hardhat / Remix", "WASMify"],
-    image: "/images/section-developers.jpg",
+    image: "/images/section-enterprise.jpg",
     imageCaption: "Drop-In EVM + WASMify",
     href: "/developers",
     external: false,
@@ -33,7 +34,7 @@ const ITEMS = [
     description:
       "With the SARAL Protocol SDK, users join with a mobile number or a social login. No seed phrases or wallet setup, so adoption never stalls.",
     metrics: ["SARAL SDK", "Mobile & Social", "Zero Seed Phrase"],
-    image: "/images/section-validators.jpg",
+    image: "/images/section-enterprise.jpg",
     imageCaption: "Frictionless Onboarding",
     href: "/#architecture",
     external: false,
@@ -52,6 +53,7 @@ const ITEMS = [
 ];
 
 export function EnterpriseStackSection() {
+  const { isLight } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [curtainOpacity, setCurtainOpacity] = useState(0);
@@ -106,8 +108,9 @@ export function EnterpriseStackSection() {
         className="pointer-events-none hidden lg:block absolute inset-x-0 -top-44 h-44 z-10 transition-opacity duration-150"
         style={{
           opacity: curtainOpacity,
-          background:
-            "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          background: isLight
+            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
         }}
       />
       {/* Top-Left Continuous Glow Receiving from Hero */}
@@ -115,20 +118,22 @@ export function EnterpriseStackSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
         style={{
-          background:
-            "radial-gradient(ellipse 820px 520px at 0% 0%, rgba(226, 43, 53, 0.28) 0%, rgba(120, 16, 28, 0.16) 38%, transparent 75%)",
+          background: isLight
+            ? "radial-gradient(ellipse 820px 520px at 0% 0%, rgba(226, 43, 53, 0.08) 0%, rgba(226, 43, 53, 0.03) 38%, transparent 75%)"
+            : "radial-gradient(ellipse 820px 520px at 0% 0%, rgba(226, 43, 53, 0.28) 0%, rgba(120, 16, 28, 0.16) 38%, transparent 75%)",
         }}
       />
 
       {/* Sticky Full-Screen Stage */}
       <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center gap-6 lg:gap-8 overflow-hidden py-16 lg:py-0">
-        {/* Background Layer 1: Deep Dark Charcoal + Lower-Right Brand Red Glow */}
+        {/* Background Layer 1: Deep Dark Charcoal (or Warm Alabaster in Day Mode) + Lower-Right Brand Red Glow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              "radial-gradient(ellipse 68% 72% at 86% 74%, rgba(226, 43, 53, 0.56) 0%, rgba(155, 20, 28, 0.34) 42%, rgba(55, 8, 12, 0.18) 72%, transparent 100%), linear-gradient(180deg, #000000 0%, #0C0506 48%, #080304 85%, #000000 100%)",
+            background: isLight
+              ? "radial-gradient(ellipse 68% 72% at 86% 74%, rgba(226, 43, 53, 0.14) 0%, rgba(226, 43, 53, 0.05) 45%, transparent 78%), linear-gradient(180deg, #F7F6F2 0%, #F5F2EC 50%, #F7F6F2 100%)"
+              : "radial-gradient(ellipse 68% 72% at 86% 74%, rgba(226, 43, 53, 0.56) 0%, rgba(155, 20, 28, 0.34) 42%, rgba(55, 8, 12, 0.18) 72%, transparent 100%), linear-gradient(180deg, #000000 0%, #0C0506 48%, #080304 85%, #000000 100%)",
           }}
         />
 
@@ -172,29 +177,31 @@ export function EnterpriseStackSection() {
 
         {/* Section Title */}
         <div className="relative z-10 editorial-container text-center">
-          <h2 className="text-[24px] sm:text-[32px] lg:text-[38px] font-bold leading-[1.12] tracking-[-0.02em] text-[#ffffff]">
+          <h2 className="text-[24px] sm:text-[32px] lg:text-[38px] font-black uppercase leading-[1.12] tracking-[-0.025em] text-[#ffffff]">
             Built for the way enterprises{" "}
             <span className="text-[#e22b35]">actually work</span>
           </h2>
         </div>
 
-        {/* Top Seamless Fade From Pure Black */}
+        {/* Top Seamless Fade */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-32 z-[1]"
           style={{
-            background:
-              "linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 100%)",
+            background: isLight
+              ? "linear-gradient(180deg, #F7F6F2 0%, rgba(247, 246, 242, 0) 100%)"
+              : "linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 100%)",
           }}
         />
 
-        {/* Bottom Seamless Fade Into Pure Black */}
+        {/* Bottom Seamless Fade */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-40 z-[1]"
           style={{
-            background:
-              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+            background: isLight
+              ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
+              : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
           }}
         />
 
@@ -394,7 +401,7 @@ export function EnterpriseStackSection() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-[#090A10]/90 via-transparent to-[#090A10]/20"
                     />
-                    <div className="absolute bottom-5 left-5 right-14 flex items-center justify-between">
+                    <div className="theme-keep-dark absolute bottom-5 left-5 right-14 flex items-center justify-between">
                       <span className="text-[11px] font-mono uppercase tracking-wider text-[#c6cccd]">
                         {item.imageCaption}
                       </span>

@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Sun } from "lucide-react";
 import { BrandButton } from "@/components/ui/Button";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 type MegaLink = {
   label: string;
@@ -95,7 +96,7 @@ const NAV_SECTIONS: NavSection[] = [
     featured: {
       tag: "Build",
       title: "Deploy with EVM tooling, WASMify, and SARAL.",
-      image: "/images/section-developers.jpg",
+      image: "/images/section-enterprise.jpg",
       href: "/developers",
     },
     columns: [
@@ -168,7 +169,7 @@ const NAV_SECTIONS: NavSection[] = [
     featured: {
       tag: "Ecosystem",
       title: "Explore live dApps, validators, and builder grants.",
-      image: "/images/section-validators.jpg",
+      image: "/images/section-enterprise.jpg",
       href: "/validators",
     },
     columns: [
@@ -267,7 +268,64 @@ const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
+function ThemePillSwitch({
+  isLight,
+  onClick,
+  compact = false,
+}: {
+  isLight: boolean;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={!isLight}
+      aria-label={isLight ? "Switch to Night mode" : "Switch to Day mode"}
+      title={isLight ? "Switch to Night mode" : "Switch to Day mode"}
+      onClick={onClick}
+      className={`relative inline-flex items-center rounded-full p-[3px] transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e22b35] ${
+        compact ? "w-[52px] h-[28px]" : "w-[60px] h-[32px]"
+      } ${
+        isLight
+          ? "bg-[#111318] border border-black/20 shadow-xs"
+          : "bg-[#FFFFFF] border border-white/25 shadow-xs"
+      }`}
+    >
+      <span
+        className={`relative flex items-center justify-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          compact ? "w-[22px] h-[22px]" : "w-[26px] h-[26px]"
+        } ${
+          isLight
+            ? "translate-x-0 bg-[#FFFFFF] text-[#111318]"
+            : compact
+              ? "translate-x-[24px] bg-[#08090B] text-[#FFFFFF]"
+              : "translate-x-[28px] bg-[#08090B] text-[#FFFFFF]"
+        }`}
+      >
+        {isLight ? (
+          <Sun className={compact ? "w-3 h-3 text-[#e22b35]" : "w-3.5 h-3.5 text-[#e22b35]"} />
+        ) : (
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            className={compact ? "w-3.5 h-3.5" : "w-4 h-4"}
+          >
+            {/* Crescent moon + two 4-point sparkles matching reference */}
+            <path d="M13.5 4.2a7.8 7.8 0 1 0 6.3 12.35A6.4 6.4 0 0 1 13.5 4.2Z" />
+            <path d="M17.5 4.5l.65 1.35 1.35.65-1.35.65-.65 1.35-.65-1.35-1.35-.65 1.35-.65z" />
+            <path d="M20.3 8.2l.4.85.85.4-.85.4-.4.85-.4-.85-.85-.4.85-.4z" />
+          </svg>
+        )}
+      </span>
+    </button>
+  );
+}
+
 export function Header() {
+  const { isLight, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -347,14 +405,18 @@ export function Header() {
       }`}
       onMouseLeave={handleScheduleClose}
     >
-      {/* Top Bar: Dark solid bar at top -> Floating Pill Frosted Glass Container on scroll */}
+      {/* Top Bar: Solid bar at top -> Floating Pill Frosted Glass Container on scroll */}
       <div
         className={`transition-all duration-300 ease-out mx-auto ${
           hidden && !mobileOpen ? "pointer-events-none" : "pointer-events-auto"
         } ${
           scrolled
-            ? "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-[#0C0E12]/90 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.55)]"
-            : "w-full px-6 lg:px-12 mt-0 rounded-none bg-[#050608]/95 backdrop-blur-md border-b border-white/10"
+            ? isLight
+              ? "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-white/92 backdrop-blur-xl border border-black/12 shadow-[0_8px_32px_rgba(15,23,42,0.12)]"
+              : "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-[#0C0E12]/90 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.55)]"
+            : isLight
+              ? "w-full px-6 lg:px-12 mt-0 rounded-none bg-white/70 backdrop-blur-xl border-b border-black/10 shadow-[0_4px_20px_rgba(15,23,42,0.05)]"
+              : "w-full px-6 lg:px-12 mt-0 rounded-none bg-[#050608]/95 backdrop-blur-md border-b border-white/10"
         }`}
       >
         <div
@@ -365,13 +427,21 @@ export function Header() {
           {/* Brand Logo */}
           <Link
             href="/"
-            className="flex items-center focus-visible:outline-2 focus-visible:outline-[#e22b35]"
+            className="flex items-center focus-visible:outline-2 focus-visible:outline-[#e22b35] transition-all duration-300"
             aria-label="MST Blockchain Home"
           >
             <img
-              src="/images/assets/mst_logo.png"
+              src={
+                isLight
+                  ? "/images/assets/mst_light_logo.png"
+                  : "/images/assets/mst_logo.png"
+              }
               alt="MST Blockchain"
-              className={`w-auto object-contain brightness-125 contrast-110 drop-shadow-[0_0_10px_rgba(226,43,53,0.35)] transition-all duration-300 ${
+              className={`w-auto object-contain transition-all duration-300 ${
+                isLight
+                  ? ""
+                  : "brightness-125 contrast-110 drop-shadow-[0_0_10px_rgba(226,43,53,0.35)]"
+              } ${
                 scrolled ? "h-10 sm:h-11" : "h-12 sm:h-[52px]"
               }`}
             />
@@ -392,11 +462,17 @@ export function Header() {
                     isActive ? setOpenMenu(null) : handleOpenMenu(section.label)
                   }
                   className={`py-2 text-[12px] leading-[18px] tracking-[0.08em] uppercase font-semibold transition-all duration-150 cursor-pointer ${
-                    isActive
-                      ? "text-[#ffffff] font-bold scale-105"
-                      : hasActive
-                        ? "text-[#9AA3A6] hover:text-[#ffffff]"
-                        : "text-[#c6cccd] hover:text-[#ffffff] hover:font-bold hover:scale-105"
+                    isLight
+                      ? isActive
+                        ? "text-[#111318] font-bold scale-105"
+                        : hasActive
+                          ? "text-[#6B7280] hover:text-[#111318]"
+                          : "text-[#3F4652] hover:text-[#111318] hover:font-bold hover:scale-105"
+                      : isActive
+                        ? "text-[#ffffff] font-bold scale-105"
+                        : hasActive
+                          ? "text-[#9AA3A6] hover:text-[#ffffff]"
+                          : "text-[#c6cccd] hover:text-[#ffffff] hover:font-bold hover:scale-105"
                   }`}
                   aria-expanded={isActive}
                 >
@@ -406,26 +482,40 @@ export function Header() {
             })}
           </nav>
 
-          {/* Right: Brand CTA */}
-          <div className="hidden lg:flex items-center">
-            <BrandButton href="/developers" tone="light" size="compact">
+          {/* Right: Day/Night Sliding Pill Switch + Brand CTA */}
+          <div className="hidden lg:flex items-center gap-3.5">
+            <ThemePillSwitch isLight={isLight} onClick={toggleTheme} />
+
+            <BrandButton
+              href="/developers"
+              tone={isLight ? "dark" : "light"}
+              size="compact"
+            >
               Start Building
             </BrandButton>
           </div>
 
-          {/* Mobile Menu Trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 text-[#ffffff] border border-[#374151] bg-[#131314] rounded-[4px]"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile/Tablet Controls: Sliding Pill Switch + Hamburger */}
+          <div className="lg:hidden flex items-center gap-2.5">
+            <ThemePillSwitch isLight={isLight} onClick={toggleTheme} compact />
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className={`p-2 rounded-[6px] border transition-colors ${
+                isLight
+                  ? "border-black/15 bg-white text-[#111318]"
+                  : "border-[#374151] bg-[#131314] text-[#ffffff]"
+              }`}
+              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Frosted Glass Mega-Menu Panel — Smooth Open/Close & Seamless Tab Switching */}
+      {/* Frosted Glass Mega-Menu Panel â€” Smooth Open/Close & Seamless Tab Switching */}
       <div
         className={`hidden lg:block mx-auto max-w-5xl pt-2 px-4 transition-all duration-250 ease-out origin-top ${
           isMenuOpen
@@ -530,7 +620,13 @@ export function Header() {
 
     {/* Mobile & Tablet Full-Screen Drawer (rendered outside <header> transform context) */}
     {mobileOpen && (
-      <div className="pointer-events-auto lg:hidden fixed inset-x-0 top-[72px] bottom-0 bg-[#08090C]/98 backdrop-blur-xl border-t border-white/10 z-50 px-6 py-6 overflow-y-auto flex flex-col justify-between gap-8">
+      <div
+        className={`pointer-events-auto lg:hidden fixed inset-x-0 top-[72px] bottom-0 backdrop-blur-xl border-t z-50 px-6 py-6 overflow-y-auto flex flex-col justify-between gap-8 ${
+          isLight
+            ? "bg-[#F7F6F2]/98 border-black/10 text-[#111318]"
+            : "bg-[#08090C]/98 border-white/10 text-[#ffffff]"
+        }`}
+      >
           <nav className="flex flex-col gap-3" aria-label="Mobile">
             {NAV_SECTIONS.map((section) => {
               const expanded = mobileExpanded === section.label;

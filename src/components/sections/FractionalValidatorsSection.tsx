@@ -37,7 +37,7 @@ export function FractionalValidatorsSection() {
               Validator Ownership Without Infrastructure Barriers.
             </h2>
             <p className="type-body-lg text-[#C6CCCD]">
-              MST Blockchain introduces a fractional validator economy—opening
+              MST Blockchain introduces a fractional validator economyâ€”opening
               network security and consensus rewards to a broader set of
               participants.
             </p>

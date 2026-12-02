@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -28,9 +29,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${jakarta.variable}`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${geistSans.variable} ${jakarta.variable}`}
+    >
       <body className="min-h-screen bg-[#000000] text-[#F5F5F5] antialiased">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
