@@ -337,6 +337,7 @@ export function Header() {
   const isMenuOpen = openMenu !== null;
 
   return (
+    <>
     <header
       ref={headerRef}
       className={`fixed top-0 inset-x-0 z-50 pointer-events-none transition-all duration-300 ease-out ${
@@ -346,19 +347,19 @@ export function Header() {
       }`}
       onMouseLeave={handleScheduleClose}
     >
-      {/* Top Bar: Transparent at top -> Full-Pill Frosted Glass Container on scroll */}
+      {/* Top Bar: Dark solid bar at top -> Floating Pill Frosted Glass Container on scroll */}
       <div
         className={`transition-all duration-300 ease-out mx-auto ${
           hidden && !mobileOpen ? "pointer-events-none" : "pointer-events-auto"
         } ${
           scrolled
-            ? "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-[#1E252B]/65 backdrop-blur-xl border border-white/25 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
-            : "w-full px-6 lg:px-12 mt-0 rounded-none bg-gradient-to-b from-[#000000]/85 via-[#000000]/40 to-transparent border border-transparent"
+            ? "max-w-5xl mt-4 px-5 sm:px-7 rounded-full bg-[#0C0E12]/90 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.55)]"
+            : "w-full px-6 lg:px-12 mt-0 rounded-none bg-[#050608]/95 backdrop-blur-md border-b border-white/10"
         }`}
       >
         <div
           className={`flex items-center justify-between transition-all duration-300 ${
-            scrolled ? "h-16" : "h-24"
+            scrolled ? "h-16" : "h-[72px]"
           }`}
         >
           {/* Brand Logo */}
@@ -370,8 +371,8 @@ export function Header() {
             <img
               src="/images/assets/mst_logo.png"
               alt="MST Blockchain"
-              className={`w-auto object-contain transition-all duration-300 ${
-                scrolled ? "h-12" : "h-16 sm:h-20"
+              className={`w-auto object-contain brightness-125 contrast-110 drop-shadow-[0_0_10px_rgba(226,43,53,0.35)] transition-all duration-300 ${
+                scrolled ? "h-10 sm:h-11" : "h-12 sm:h-[52px]"
               }`}
             />
           </Link>
@@ -525,10 +526,11 @@ export function Header() {
           </div>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Full-Screen Drawer */}
-      {mobileOpen && (
-        <div className="pointer-events-auto lg:hidden fixed inset-x-0 top-16 bottom-0 bg-[#131314] border-t border-[#374151] z-40 px-6 py-6 overflow-y-auto flex flex-col justify-between gap-8">
+    {/* Mobile & Tablet Full-Screen Drawer (rendered outside <header> transform context) */}
+    {mobileOpen && (
+      <div className="pointer-events-auto lg:hidden fixed inset-x-0 top-[72px] bottom-0 bg-[#08090C]/98 backdrop-blur-xl border-t border-white/10 z-50 px-6 py-6 overflow-y-auto flex flex-col justify-between gap-8">
           <nav className="flex flex-col gap-3" aria-label="Mobile">
             {NAV_SECTIONS.map((section) => {
               const expanded = mobileExpanded === section.label;
@@ -602,6 +604,6 @@ export function Header() {
           </BrandButton>
         </div>
       )}
-    </header>
+    </>
   );
 }

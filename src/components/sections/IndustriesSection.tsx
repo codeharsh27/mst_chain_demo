@@ -249,12 +249,11 @@ function IsometricWireframeDiagram({
 export function IndustriesSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
-  const [typedCount, setTypedCount] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(1);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Trigger typewriter when section enters viewport
+  // Smooth reveal when section enters viewport
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -263,37 +262,75 @@ export function IndustriesSection() {
       ([entry]) => {
         if (entry.isIntersecting) setInView(true);
       },
-      { threshold: 0.12 }
+      { threshold: 0.08 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  // Clean scroll-linked card scale (50% -> 100% smoothly across full-screen sticky stage)
   useEffect(() => {
-    if (!inView || typedCount >= TOTAL_CHARS) return;
-    const timer = setTimeout(() => {
-      setTypedCount((c) => Math.min(TOTAL_CHARS, c + 1));
-    }, 26);
-    return () => clearTimeout(timer);
-  }, [inView, typedCount]);
+    let rafId = 0;
+    let current = 1;
+    let target = 1;
 
-  useEffect(() => {
-    if (!inView || revealed || typedCount < TOTAL_CHARS) return;
-    const timer = setTimeout(() => {
-      setRevealed(true);
-    }, 550);
-    return () => clearTimeout(timer);
-  }, [inView, revealed, typedCount]);
+    const readProgress = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const totalScrollable = Math.max(0, el.offsetHeight - vh);
+
+      if (window.innerWidth >= 1024 && totalScrollable > 0) {
+        // 0 when section top enters middle of viewport -> 1 halfway through sticky travel
+        const startTop = vh * 0.55;
+        const endTop = -totalScrollable * 0.55;
+        const raw = (startTop - rect.top) / (startTop - endTop);
+        target = Math.max(0, Math.min(1, raw));
+      } else {
+        const raw = (vh - rect.top) / (vh * 0.65);
+        target = Math.max(0, Math.min(1, raw));
+      }
+    };
+
+    const tick = () => {
+      current += (target - current) * 0.12;
+      setScrollProgress(current);
+      if (Math.abs(target - current) > 0.0015) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setScrollProgress(target);
+        rafId = 0;
+      }
+    };
+
+    const onScroll = () => {
+      readProgress();
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    readProgress();
+    current = target;
+    setScrollProgress(current);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   // Auto-rotate cards smoothly every 4.5s (pauses on hover)
   useEffect(() => {
-    if (!revealed || isHovered) return;
+    if (!inView || isHovered) return;
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % INDUSTRY_ROWS.length);
     }, 4500);
     return () => clearInterval(interval);
-  }, [revealed, isHovered]);
+  }, [inView, isHovered]);
 
   const jumpToPage = (idx: number) => {
     setActiveIndex(idx);
@@ -313,20 +350,29 @@ export function IndustriesSection() {
     <section
       ref={sectionRef}
       aria-label="Technology Across Industries"
-      className="relative z-30 w-full bg-[#000000]"
+      className="relative z-30 w-full bg-[#000000] lg:h-[175vh]"
     >
-      {/* Feathered Top Curtain Edge */}
+      {/* Feathered Top Curtain Edge for Imperceptible Section Transition */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
+        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-44 h-44 z-10"
         style={{
           background:
             "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
         }}
       />
 
-      {/* Full-Screen Fanned Card Stage */}
-      <div className="relative w-full min-h-screen flex flex-col justify-center py-20 lg:py-24 overflow-hidden">
+      {/* Sticky Full-Screen Desktop Stage */}
+      <div className="lg:sticky lg:top-0 lg:h-screen relative w-full min-h-screen flex flex-col justify-center py-16 lg:py-8 overflow-hidden">
+        {/* Inner Top Edge Seamless Black Fade */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 z-[1]"
+          style={{
+            background:
+              "linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 100%)",
+          }}
+        />
         {/* Subtle Split Slate + Crimson Ambient Aura */}
         <div
           aria-hidden="true"
@@ -355,206 +401,194 @@ export function IndustriesSection() {
           className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay bg-film-grain"
         />
 
-        <div className="relative z-10 editorial-container flex flex-col gap-8">
-          {/* Header: Types Out in Center, Then Glides Upward as Notebook Rises */}
-          <div
-            className={`flex flex-col items-center text-center transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              revealed
-                ? "translate-y-0 scale-100"
-                : inView
-                  ? "lg:translate-y-[220px] scale-105 opacity-100"
-                  : "lg:translate-y-[220px] scale-95 opacity-0"
-            }`}
-          >
+        <div className="relative z-10 editorial-container flex flex-col gap-6">
+          {/* Fast Left-to-Right Faded Reveal Header */}
+          <div className="flex flex-col items-center text-center">
             <h2
               aria-label="Technology put to work, across industries."
-              className="text-[34px] sm:text-[48px] lg:text-[56px] font-black leading-[1.06] tracking-[-0.025em] max-w-3xl min-h-[1.06em]"
+              className="text-[34px] sm:text-[44px] lg:text-[48px] font-black leading-[1.06] tracking-[-0.025em] max-w-3xl transition-[clip-path,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                clipPath: inView ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)",
+                opacity: inView ? 1 : 0,
+                transform: inView ? "translateX(0)" : "translateX(-16px)",
+              }}
             >
-              <span className="text-[#ffffff]">
-                {HEADLINE_PART_1.slice(
-                  0,
-                  Math.min(HEADLINE_PART_1.length, typedCount)
-                )}
-                {inView && !revealed && typedCount < HEADLINE_PART_1.length && (
-                  <span
-                    aria-hidden="true"
-                    className="inline-block w-[3px] h-[0.82em] bg-[#e22b35] ml-1 align-baseline animate-pulse"
-                  />
-                )}
-              </span>
-              <span className="text-[#e22b35]">
-                {HEADLINE_PART_2.slice(
-                  0,
-                  Math.max(
-                    0,
-                    Math.min(
-                      HEADLINE_PART_2.length,
-                      typedCount - HEADLINE_PART_1.length
-                    )
-                  )
-                )}
-                {inView && !revealed && typedCount >= HEADLINE_PART_1.length && (
-                  <span
-                    aria-hidden="true"
-                    className="inline-block w-[3px] h-[0.82em] bg-[#ffffff] ml-1 align-baseline animate-pulse"
-                  />
-                )}
-              </span>
+              <span className="text-[#ffffff]">Technology put to work, </span>
+              <span className="text-[#e22b35]">across industries.</span>
             </h2>
 
             <p
-              className={`mt-3 text-[14px] sm:text-[15px] leading-[1.6] text-[#9AA3A6] max-w-2xl transition-all duration-700 delay-150 ${
-                revealed
+              className={`mt-4 text-[14px] sm:text-[15px] leading-[1.65] text-[#9AA3A6] max-w-3xl transition-all duration-500 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                inView
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4 pointer-events-none"
               }`}
             >
-              Payments that settle in three seconds, certificates anyone can
-              verify, and real-world assets with clear ownership.
+              Blockchain has spent years promising what it could do. MST is
+              built for what comes after the promise: payments that settle in
+              three seconds, certificates anyone can verify, and real-world
+              assets with clear ownership. Systems like these need a network
+              that stays fast, affordable, and simple as they grow. That is why
+              builders and businesses are putting blockchain to work on MST
+              Chain.
             </p>
           </div>
 
-          {/* Symmetric 3D Fanned Card Deck (1 Left | Center Active | 1 Right) */}
+          {/* Frosted-Glass 3D Folding Notebook Spread (Smooth Scroll Scale 50% -> 100%) */}
           <div
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className={`transition-all duration-1000 delay-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              revealed
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-12 pointer-events-none"
-            }`}
+            className="max-w-5xl mx-auto w-full will-change-transform origin-center"
+            style={{
+              transform: `scale(${0.5 + scrollProgress * 0.5})`,
+              opacity: 0.55 + scrollProgress * 0.45,
+            }}
           >
             <div
-              className="relative w-full max-w-[1100px] mx-auto h-[420px] sm:h-[440px] flex items-center justify-center overflow-visible"
-              style={{ perspective: "1500px" }}
+              className="relative w-full rounded-[22px] bg-[#12141A]/55 backdrop-blur-2xl border border-white/20 overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
+              style={{ perspective: "1800px" }}
             >
-              {INDUSTRY_ROWS.map((row, idx) => {
-                // Symmetric circular offset: -1 (left), 0 (center), +1 (right), 2 (hidden behind center)
-                const raw = (idx - activeIndex + INDUSTRY_ROWS.length) % INDUSTRY_ROWS.length;
-                const offset = raw === 3 ? -1 : raw;
-                const isCenter = offset === 0;
-                const isHiddenBack = offset === 2;
-
-                const translateX =
-                  offset === -1 ? -320 : offset === 1 ? 320 : 0;
-                const scale = isCenter ? 1 : isHiddenBack ? 0.72 : 0.86;
-                const rotateY =
-                  offset === -1 ? 14 : offset === 1 ? -14 : 0;
-                const zIndex = isCenter ? 30 : isHiddenBack ? 5 : 20;
-                const opacity = isCenter ? 1 : isHiddenBack ? 0 : 0.88;
-
-                return (
+              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[380px] lg:min-h-[410px]">
+                {/* Left Glass Notebook Page: Editorial Content + < > Page Controls */}
+                <div className="relative p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-white/15 bg-white/[0.03] backdrop-blur-xl">
+                  {/* Spine Shadow */}
                   <div
-                    key={row.num}
-                    onClick={() => {
-                      if (!isCenter && !isHiddenBack) jumpToPage(idx);
-                    }}
-                    role={isCenter || isHiddenBack ? undefined : "button"}
-                    tabIndex={isCenter || isHiddenBack ? undefined : 0}
-                    onKeyDown={(e) => {
-                      if (!isCenter && !isHiddenBack && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        jumpToPage(idx);
-                      }
-                    }}
-                    aria-label={isCenter ? undefined : `Focus ${row.label}`}
-                    className={`absolute w-[320px] sm:w-[440px] h-[390px] sm:h-[410px] rounded-[18px] overflow-hidden flex flex-col transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isCenter
-                        ? "bg-[#ffffff] text-[#131314] border border-white shadow-[0_28px_72px_rgba(0,0,0,0.85)]"
-                        : isHiddenBack
-                          ? "pointer-events-none hidden md:flex"
-                          : "cursor-pointer text-[#ffffff] border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,0.65)] hover:border-[#e22b35]/60 hidden md:flex"
-                    }`}
+                    aria-hidden="true"
+                    className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-10"
                     style={{
-                      zIndex,
-                      opacity,
-                      transform: `translateX(${translateX}px) scale(${scale}) rotateY(${rotateY}deg)`,
-                      background: isCenter
-                        ? "#ffffff"
-                        : "linear-gradient(135deg, #2A080C 0%, #8A111D 52%, #120507 100%)",
+                      background:
+                        "linear-gradient(270deg, rgba(0,0,0,0.45) 0%, transparent 100%)",
                     }}
+                  />
+
+                  <div
+                    key={INDUSTRY_ROWS[activeIndex].num}
+                    className="flex flex-col gap-4"
+                    style={{ animation: "fade-emerge 380ms ease-out both" }}
                   >
-                    {/* Distinct Industry Image */}
-                    <div className="relative h-[132px] w-full shrink-0 overflow-hidden bg-[#131417]">
-                      <img
-                        src={row.image}
-                        alt={row.label}
-                        className={`h-full w-full object-cover object-center transition-transform duration-700 ${
-                          isCenter ? "scale-100" : "scale-105 opacity-60"
-                        }`}
-                      />
-                      <div
-                        aria-hidden="true"
-                        className={`absolute inset-0 ${
-                          isCenter
-                            ? "bg-gradient-to-t from-black/20 via-transparent to-transparent"
-                            : "bg-gradient-to-t from-[#2A080C] via-[#2A080C]/40 to-transparent"
-                        }`}
-                      />
-                    </div>
+                    <span className="inline-flex items-center gap-2 w-fit rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[12px] font-medium tracking-[0.01em] text-white/85">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#e22b35]" />
+                      {INDUSTRY_ROWS[activeIndex].label}
+                    </span>
 
-                    {/* Clean Editorial Body + Embedded CTA Button */}
-                    <div className="flex-1 p-6 sm:p-7 flex flex-col justify-between gap-4">
-                      <div className="flex flex-col gap-2">
-                        <span
-                          className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${
-                            isCenter ? "text-[#e22b35]" : "text-white/75"
-                          }`}
-                        >
-                          {row.label}
-                        </span>
+                    <h3 className="text-[24px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-[#ffffff]">
+                      {INDUSTRY_ROWS[activeIndex].headline}
+                    </h3>
 
-                        <h3
-                          className={`text-[19px] sm:text-[21px] font-bold leading-[1.2] tracking-[-0.02em] ${
-                            isCenter ? "text-[#131314]" : "text-[#ffffff]"
-                          }`}
-                        >
-                          {row.headline}
-                        </h3>
+                    <p className="text-[13.5px] sm:text-[14.5px] leading-[1.6] text-[#C6CCCD] pt-2">
+                      {INDUSTRY_ROWS[activeIndex].description}
+                    </p>
+                  </div>
 
-                        <p
-                          className={`text-[12.5px] sm:text-[13px] leading-[1.5] line-clamp-3 ${
-                            isCenter ? "text-[#4B5563]" : "text-white/75"
-                          }`}
-                        >
-                          {row.description}
-                        </p>
-                      </div>
+                  <div className="flex items-center justify-between gap-4 pt-5 border-t border-white/10">
+                    <BrandButton
+                      href={INDUSTRY_ROWS[activeIndex].href}
+                      tone="light"
+                      size="compact"
+                    >
+                      Explore {INDUSTRY_ROWS[activeIndex].label}
+                    </BrandButton>
 
-                      {isCenter && (
-                        <div className="pt-1">
-                          <BrandButton href={row.href} tone="light" size="compact">
-                            Explore {row.label}
-                          </BrandButton>
-                        </div>
-                      )}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Previous industry page"
+                        className="w-9 h-9 rounded-[9px] border border-white/15 bg-white/[0.06] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Next industry page"
+                        className="w-9 h-9 rounded-[9px] border border-white/15 bg-white/[0.06] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
 
-            {/* Left / Right Card Navigation Controls */}
-            <div className="mt-6 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous industry card"
-                className="w-10 h-10 rounded-[10px] border border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next industry card"
-                className="w-10 h-10 rounded-[10px] border border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                {/* Right Glass Notebook Page: 3D Folding Pages Around Center Spine */}
+                <div
+                  className="relative min-h-[300px] lg:min-h-[450px] bg-[#0B0C10]/60 overflow-hidden"
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  {INDUSTRY_ROWS.map((row, idx) => {
+                    const isFolded = idx < activeIndex;
+                    const isCurrent = idx === activeIndex;
+                    const zIndex = INDUSTRY_ROWS.length - idx;
+
+                    return (
+                      <div
+                        key={row.num}
+                        aria-hidden={!isCurrent}
+                        className="absolute inset-0 origin-left will-change-transform transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        style={{
+                          zIndex,
+                          transform: isFolded
+                            ? "rotateY(-118deg)"
+                            : "rotateY(0deg)",
+                          opacity: isFolded ? 0 : 1,
+                          backfaceVisibility: "hidden",
+                        }}
+                      >
+                        <img
+                          src={row.image}
+                          alt={row.label}
+                          className="w-full h-full object-cover object-center"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-gradient-to-t from-[#090A0D]/90 via-[#090A0D]/25 to-transparent"
+                        />
+                        {/* Spine Crease Shadow */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-10"
+                          style={{
+                            background:
+                              "linear-gradient(90deg, rgba(0,0,0,0.55) 0%, transparent 100%)",
+                          }}
+                        />
+                        <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between">
+                          <span className="rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-medium tracking-[0.02em] text-[#ffffff]">
+                            {row.label}
+                          </span>
+                          <div
+                            className="flex items-center gap-1.5"
+                            aria-label={`Page ${idx + 1} of ${INDUSTRY_ROWS.length}`}
+                          >
+                            {INDUSTRY_ROWS.map((dotRow, dotIdx) => (
+                              <span
+                                key={dotRow.num}
+                                className={`h-1 rounded-full transition-all duration-300 ${
+                                  dotIdx === activeIndex
+                                    ? "w-6 bg-white"
+                                    : "w-2 bg-white/30"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
+        {/* Bottom Seamless Fade Into Pure Black */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          }}
+        />
       </div>
     </section>
   );

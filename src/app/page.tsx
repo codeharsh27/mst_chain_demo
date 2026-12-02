@@ -2,7 +2,6 @@ import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { PartnerTrustSection } from "@/components/sections/PartnerTrustSection";
 import { EnterpriseStackSection } from "@/components/sections/EnterpriseStackSection";
 import { IndustriesSection } from "@/components/sections/IndustriesSection";
 import { ResourceHubSection } from "@/components/sections/ResourceHubSection";
@@ -14,13 +13,12 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#000000] text-[#F5F5F5]">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         <HeroSection />
-        <PartnerTrustSection />
         <EnterpriseStackSection />
+        <EcosystemProductsSection />
         <IndustriesSection />
         <ResourceHubSection />
-        <EcosystemProductsSection />
         <EnterpriseGridSection />
         <ClosingCtaSection />
       </main>

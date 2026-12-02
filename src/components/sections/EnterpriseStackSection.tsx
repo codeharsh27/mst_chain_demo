@@ -54,9 +54,13 @@ const ITEMS = [
 export function EnterpriseStackSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [curtainOpacity, setCurtainOpacity] = useState(0);
 
   useEffect(() => {
     const onScroll = () => {
+      const sy = window.scrollY || 0;
+      setCurtainOpacity(Math.max(0, Math.min(1, (sy - 30) / 110)));
+
       const el = sectionRef.current;
       if (!el || window.innerWidth < 1024) return;
       const rect = el.getBoundingClientRect();
@@ -96,16 +100,17 @@ export function EnterpriseStackSection() {
       aria-label="Built for Enterprise"
       className="relative z-20 w-full bg-[#000000] lg:h-[320vh]"
     >
-      {/* Feathered Top Curtain Edge for Smooth Video-Like Overlap */}
+      {/* Feathered Top Curtain Edge (opacity 0 at y=0 so Hero marquee stays 100% bright, ramps to 1 on scroll) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
+        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-44 h-44 z-10 transition-opacity duration-150"
         style={{
+          opacity: curtainOpacity,
           background:
             "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
         }}
       />
-      {/* Top-Left Continuous Glow Receiving from PartnerTrustSection */}
+      {/* Top-Left Continuous Glow Receiving from Hero */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
@@ -116,7 +121,7 @@ export function EnterpriseStackSection() {
       />
 
       {/* Sticky Full-Screen Stage */}
-      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center overflow-hidden py-20 lg:py-0">
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center gap-6 lg:gap-8 overflow-hidden py-16 lg:py-0">
         {/* Background Layer 1: Deep Dark Charcoal + Lower-Right Brand Red Glow */}
         <div
           aria-hidden="true"
@@ -165,10 +170,28 @@ export function EnterpriseStackSection() {
           className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay bg-film-grain"
         />
 
+        {/* Section Title */}
+        <div className="relative z-10 editorial-container text-center">
+          <h2 className="text-[24px] sm:text-[32px] lg:text-[38px] font-bold leading-[1.12] tracking-[-0.02em] text-[#ffffff]">
+            Built for the way enterprises{" "}
+            <span className="text-[#e22b35]">actually work</span>
+          </h2>
+        </div>
+
+        {/* Top Seamless Fade From Pure Black */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 z-[1]"
+          style={{
+            background:
+              "linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 100%)",
+          }}
+        />
+
         {/* Bottom Seamless Fade Into Pure Black */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 z-[1]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 z-[1]"
           style={{
             background:
               "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
@@ -274,10 +297,10 @@ export function EnterpriseStackSection() {
                       {item.description}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 border-t border-white/15">
+                    <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-2 pt-2 border-t border-white/15">
                       {item.metrics.map((metric, i) => (
                         <React.Fragment key={metric}>
-                          <span className="text-[15px] font-bold tracking-tight text-[#ffffff]">
+                          <span className="text-[13.5px] sm:text-[15px] font-bold tracking-tight text-[#ffffff] whitespace-nowrap">
                             {metric}
                           </span>
                           {i < item.metrics.length - 1 && (

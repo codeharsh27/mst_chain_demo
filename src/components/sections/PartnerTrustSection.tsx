@@ -27,8 +27,6 @@ const TOTAL_HEADLINE_CHARS = LINE_1.length + LINE_2.length;
 export function PartnerTrustSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
-  const [typedCount, setTypedCount] = useState(0);
-  const [revealed, setRevealed] = useState(false);
   const [metricIndex, setMetricIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const [liveTps, setLiveTps] = useState(4128);
@@ -43,30 +41,12 @@ export function PartnerTrustSection() {
           setInView(true);
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.08 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  // Typewriter "speaking to the user" in Stage 1
-  useEffect(() => {
-    if (!inView || typedCount >= TOTAL_HEADLINE_CHARS) return;
-    const timer = setTimeout(() => {
-      setTypedCount((c) => Math.min(TOTAL_HEADLINE_CHARS, c + 1));
-    }, 32);
-    return () => clearTimeout(timer);
-  }, [inView, typedCount]);
-
-  // Stage 1 -> Stage 2 smooth glide after typing finishes + brief reading beat
-  useEffect(() => {
-    if (!inView || revealed || typedCount < TOTAL_HEADLINE_CHARS) return;
-    const timer = setTimeout(() => {
-      setRevealed(true);
-    }, 750);
-    return () => clearTimeout(timer);
-  }, [inView, revealed, typedCount]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -74,9 +54,9 @@ export function PartnerTrustSection() {
       const timeout = setTimeout(() => {
         setMetricIndex((prev) => (prev + 1) % METRICS.length);
         setVisible(true);
-      }, 350);
+      }, 220);
       return () => clearTimeout(timeout);
-    }, 3200);
+    }, 1800);
 
     return () => clearInterval(interval);
   }, []);
@@ -84,7 +64,7 @@ export function PartnerTrustSection() {
   useEffect(() => {
     const ticker = setInterval(() => {
       setLiveTps(4100 + Math.floor(Math.random() * 85));
-    }, 2400);
+    }, 1400);
     return () => clearInterval(ticker);
   }, []);
 
@@ -136,12 +116,12 @@ export function PartnerTrustSection() {
 
       <div className="relative z-10 editorial-container flex flex-col items-center w-full">
         <div className="relative w-full max-w-[1080px] flex flex-col items-center">
-          {/* Live Network Telemetry Centerpiece (Revealed in Stage 2) */}
+          {/* Live Network Telemetry Centerpiece (Fast Fade-In) */}
           <div
-            className={`relative z-10 h-[84px] flex flex-col items-center justify-center transition-all duration-1000 delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              revealed
+            className={`relative z-10 h-[84px] flex flex-col items-center justify-center transition-all duration-500 ease-out ${
+              inView
                 ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-4 pointer-events-none"
+                : "opacity-0 translate-y-3 pointer-events-none"
             }`}
           >
             <div
@@ -164,66 +144,45 @@ export function PartnerTrustSection() {
             </div>
           </div>
 
-          {/* Two-Line Stacked Headline — Types Out to the User, Then Glides Into Place in Stage 2 */}
+          {/* Two-Line Stacked Headline — Smooth Fast Fade-In */}
           <h2
             aria-label="Trusted Infrastructure Enterprise & Partners"
-            className={`mt-6 text-center text-[36px] sm:text-[48px] lg:text-[56px] font-black leading-[1.12] tracking-tight transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              revealed
-                ? "translate-y-0 scale-100"
-                : inView
-                  ? "md:-translate-y-[44px] scale-105 opacity-100"
-                  : "md:-translate-y-[44px] scale-95 opacity-0"
+            className={`mt-6 text-center text-[36px] sm:text-[48px] lg:text-[56px] font-black leading-[1.12] tracking-tight transition-all duration-500 delay-75 ease-out ${
+              inView
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-4"
             }`}
           >
-            <span className="block min-h-[1.12em] text-[#ffffff]">
-              {LINE_1.slice(0, Math.min(LINE_1.length, typedCount))}
-              {inView && !revealed && typedCount < LINE_1.length && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-[3px] h-[0.82em] bg-[#e22b35] ml-1.5 align-baseline animate-pulse"
-                />
-              )}
-            </span>
-            <span className="block min-h-[1.12em] text-[#e22b35]">
-              {LINE_2.slice(
-                0,
-                Math.max(0, Math.min(LINE_2.length, typedCount - LINE_1.length))
-              )}
-              {inView && !revealed && typedCount >= LINE_1.length && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-[3px] h-[0.82em] bg-[#ffffff] ml-1.5 align-baseline animate-pulse"
-                />
-              )}
-            </span>
+            <span className="block text-[#ffffff]">{LINE_1}</span>
+            <span className="block text-[#e22b35]">{LINE_2}</span>
           </h2>
 
-          {/* Smooth Infinite Monochrome Partner Marquee (Revealed in Stage 2) */}
+          {/* Smooth Infinite White Partner Marquee at Bottom */}
           <div
-            className={`mt-12 w-full overflow-hidden transition-all duration-1000 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              revealed
+            className={`mt-14 pt-6 border-t border-white/10 w-full overflow-hidden transition-all duration-500 delay-150 ease-out ${
+              inView
                 ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-6 pointer-events-none"
+                : "opacity-0 translate-y-4 pointer-events-none"
             }`}
             style={{
               maskImage:
-                "linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%)",
+                "linear-gradient(90deg, transparent 0%, black 10%, black 90%, transparent 100%)",
               WebkitMaskImage:
-                "linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%)",
+                "linear-gradient(90deg, transparent 0%, black 10%, black 90%, transparent 100%)",
             }}
           >
-            <div className="partner-marquee flex w-max items-center gap-12 sm:gap-16 py-4">
+            <div className="partner-marquee flex w-max items-center gap-12 sm:gap-16 py-3">
               {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((logo, idx) => (
                 <div
                   key={`${logo.name}-${idx}`}
-                  className="group/logo flex items-center gap-3 shrink-0 select-none opacity-65 hover:opacity-100 transition-opacity duration-300"
+                  className="group/logo flex items-center gap-3 shrink-0 select-none opacity-85 hover:opacity-100 transition-opacity duration-300"
                 >
                   <img
                     src={logo.src}
                     alt={logo.name}
                     className="h-6 w-6 sm:h-7 sm:w-7 object-contain brightness-0 invert"
                   />
-                  <span className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.01em] text-[#E5E7EB] group-hover/logo:text-[#ffffff] transition-colors">
+                  <span className="text-[16px] sm:text-[18px] font-semibold tracking-[-0.01em] text-[#F3F4F6] group-hover/logo:text-[#ffffff] transition-colors">
                     {logo.label}
                   </span>
                 </div>
@@ -241,7 +200,7 @@ export function PartnerTrustSection() {
               }
             }
             .partner-marquee {
-              animation: partnerMarquee 32s linear infinite;
+              animation: partnerMarquee 20s linear infinite;
               will-change: transform;
             }
             .partner-marquee:hover {

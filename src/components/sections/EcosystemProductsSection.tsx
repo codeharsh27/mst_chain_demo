@@ -49,6 +49,14 @@ const ECOSYSTEM_PRODUCTS = [
 export function EcosystemProductsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
+    checkDesktop();
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -68,8 +76,8 @@ export function EcosystemProductsSection() {
 
     const tick = () => {
       const diff = target - current;
-      if (Math.abs(diff) > 0.0004) {
-        current += diff * 0.14;
+      if (Math.abs(diff) > 0.0005) {
+        current += diff * 0.28;
         setProgress(current);
         rafId = requestAnimationFrame(tick);
       } else if (current !== target) {
@@ -99,16 +107,15 @@ export function EcosystemProductsSection() {
     };
   }, []);
 
-  // Smoothly expand container from compact rounded card (p=0) to full viewport (p>=0.5)
-  const expandT = Math.min(1, progress / 0.5);
-  // Smoothly spread 5 cards from stacked center (p=0) to side-by-side row (p=0.92)
-  const spreadT = Math.min(1, Math.max(0, (progress - 0.05) / 0.85));
+  // Fast snap expansion & card spread as user scrolls
+  const expandT = Math.min(1, progress / 0.35);
+  const spreadT = Math.min(1, progress / 0.65);
 
   return (
     <section
       ref={sectionRef}
       aria-label="Ecosystem Products"
-      className="relative z-[35] w-full bg-[#000000] lg:h-[260vh]"
+      className="relative z-[25] w-full bg-[#000000] lg:h-[165vh]"
     >
       {/* Feathered Top Curtain Edge */}
       <div
@@ -122,16 +129,25 @@ export function EcosystemProductsSection() {
 
       {/* Sticky Full-Screen Expansion Stage */}
       <div className="lg:sticky lg:top-0 lg:h-screen w-full flex items-center justify-center py-16 lg:py-0 overflow-hidden">
-        {/* Expanding Gradient Container (Small Rounded -> Full Viewport) */}
+        {/* Expanding Gradient Container (Natural auto-height on mobile/tablet -> Full Viewport on desktop) */}
         <div
-          className="relative flex flex-col items-center justify-center gap-8 lg:gap-10 overflow-hidden px-6 py-10 lg:py-12 will-change-[width,height,border-radius]"
+          className={`relative flex flex-col items-center justify-center gap-8 lg:gap-10 overflow-hidden px-5 sm:px-6 py-10 lg:py-12 will-change-[width,height,border-radius] ${
+            isDesktop
+              ? ""
+              : "w-[calc(100%-24px)] sm:w-[calc(100%-48px)] rounded-[24px] border border-white/15"
+          }`}
           style={{
-            width: `${84 + expandT * 16}%`,
-            maxWidth: expandT > 0.97 ? "100%" : `${1120 + expandT * 400}px`,
-            minHeight: "640px",
-            height: expandT > 0.97 ? "100%" : `${84 + expandT * 16}vh`,
-            borderRadius: `${Math.round(28 * (1 - expandT))}px`,
-            border: `1px solid rgba(255, 255, 255, ${0.14 * (1 - expandT)})`,
+            ...(isDesktop
+              ? {
+                  width: `${84 + expandT * 16}%`,
+                  maxWidth:
+                    expandT > 0.97 ? "100%" : `${1120 + expandT * 400}px`,
+                  minHeight: "640px",
+                  height: expandT > 0.97 ? "100%" : `${84 + expandT * 16}vh`,
+                  borderRadius: `${Math.round(28 * (1 - expandT))}px`,
+                  border: `1px solid rgba(255, 255, 255, ${0.14 * (1 - expandT)})`,
+                }
+              : {}),
             background:
               "radial-gradient(ellipse 78% 68% at 50% 92%, rgba(226, 43, 53, 0.44) 0%, rgba(126, 14, 22, 0.28) 42%, #0A0B0E 88%, #000000 100%)",
           }}
@@ -265,6 +281,15 @@ export function EcosystemProductsSection() {
             ))}
           </div>
         </div>
+        {/* Bottom Seamless Fade Into Pure Black */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          }}
+        />
       </div>
     </section>
   );

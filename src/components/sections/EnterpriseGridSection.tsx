@@ -361,6 +361,15 @@ export function EnterpriseGridSection() {
             </div>
           </div>
         </div>
+        {/* Bottom Seamless Fade Into Pure Black */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
+          }}
+        />
       </div>
     </section>
   );

@@ -40,30 +40,45 @@ export function ClosingCtaSection() {
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const step = 20;
+      const step = 22;
       const cols = Math.ceil(w / step);
       const rows = Math.ceil(h / step);
       const next: PixelCell[] = [];
 
+      const hash = (c: number, r: number) => {
+        const x = Math.sin(c * 127.1 + r * 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      };
+
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const progressX = cols > 1 ? c / (cols - 1) : 1;
-          const progressY = rows > 1 ? 1 - r / (rows - 1) : 1;
-          const wave = Math.sin(c * 0.28 + r * 0.22) * 0.5 + 0.5;
-          const density = progressX * 0.68 + progressY * 0.32;
+          const normX = cols > 1 ? c / (cols - 1) : 1;
+          const normY = rows > 1 ? r / (rows - 1) : 0.5;
 
-          if (density < 0.26 && wave < 0.65) continue;
+          // Organic inlet/bay curve like the reference pixel mosaic (denser top-right & bottom-right)
+          const bayIndent =
+            Math.exp(-Math.pow((normY - 0.52) / 0.26, 2)) * 0.24;
+          const edgeThreshold = 0.36 + bayIndent;
+          const rnd = hash(c, r);
 
-          const isAccent = (c + r * 2) % 17 === 0 && progressX > 0.42;
-          const isSoftHighlight = wave > 0.84 && progressX > 0.48;
-          const baseAlpha = isAccent
-            ? 0.72
-            : isSoftHighlight
-              ? 0.32
-              : Math.max(0.06, Math.min(0.2, density * 0.22));
+          // Stray isolated pixel blocks on the left, dense mosaic with organic cutouts on the right
+          const inMainCluster = normX > edgeThreshold && rnd > 0.28;
+          const inTransition =
+            normX > edgeThreshold - 0.16 &&
+            normX <= edgeThreshold &&
+            rnd > 0.72;
+          const isStrayBlock =
+            normX > 0.14 && normX <= edgeThreshold - 0.16 && rnd > 0.965;
 
-          const px = c * step + 3;
-          const py = r * step + 3;
+          if (!inMainCluster && !inTransition && !isStrayBlock) continue;
+
+          const baseAlpha =
+            normX > 0.75
+              ? 0.22 + rnd * 0.14
+              : 0.16 + rnd * 0.16;
+
+          const px = c * step;
+          const py = r * step;
           next.push({
             homeX: px,
             homeY: py,
@@ -71,8 +86,8 @@ export function ClosingCtaSection() {
             y: py,
             vx: 0,
             vy: 0,
-            baseAlpha: baseAlpha * Math.min(1, progressX * 1.4),
-            size: 13,
+            baseAlpha,
+            size: step,
           });
         }
       }
@@ -85,28 +100,26 @@ export function ClosingCtaSection() {
       const h = canvas.clientHeight;
       ctx.clearRect(0, 0, w, h);
 
-      const radius = 135;
+      const radius = 120;
       const radiusSq = radius * radius;
-      const spring = 0.09;
-      const friction = 0.82;
+      const spring = 0.11;
+      const friction = 0.8;
 
       for (let i = 0; i < cells.length; i++) {
         const p = cells[i];
         let boostAlpha = 0;
-        let scale = 1;
 
         if (mouse.active) {
-          const dx = p.x - mouse.x;
-          const dy = p.y - mouse.y;
+          const dx = p.x + p.size / 2 - mouse.x;
+          const dy = p.y + p.size / 2 - mouse.y;
           const distSq = dx * dx + dy * dy;
           if (distSq < radiusSq && distSq > 0.01) {
             const dist = Math.sqrt(distSq);
             const t = 1 - dist / radius;
-            const force = t * 14;
+            const force = t * 9;
             p.vx += (dx / dist) * force;
             p.vy += (dy / dist) * force;
-            boostAlpha = t * 0.45;
-            scale = 1 + t * 0.18;
+            boostAlpha = t * 0.55;
           }
         }
 
@@ -117,14 +130,10 @@ export function ClosingCtaSection() {
         p.x += p.vx;
         p.y += p.vy;
 
-        const alpha = Math.min(0.95, p.baseAlpha + boostAlpha);
-        const s = p.size * scale;
-        const offset = (s - p.size) / 2;
+        const alpha = Math.min(0.92, p.baseAlpha + boostAlpha);
 
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        ctx.beginPath();
-        ctx.roundRect(p.x - offset, p.y - offset, s, s, 2.5);
-        ctx.fill();
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
 
       animId = requestAnimationFrame(render);
@@ -158,7 +167,7 @@ export function ClosingCtaSection() {
   return (
     <section
       aria-label="Final Call to Action"
-      className="relative z-50 w-full bg-[#000000] pt-16 pb-3 overflow-x-clip"
+      className="relative z-50 w-full bg-[#000000] pt-16 pb-14 overflow-x-clip"
     >
       {/* Ambient Crimson Halo & Micro-Dot Matrix Behind CTA Card */}
       <div

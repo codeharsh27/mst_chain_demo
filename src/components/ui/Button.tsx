@@ -1,5 +1,22 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+
+const CTA_SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+/<=>?";
+
+function extractText(node: React.ReactNode): string | null {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    const parts = node.map(extractText);
+    if (parts.every((p) => p !== null)) {
+      return parts.join("");
+    }
+  }
+  return null;
+}
 
 export function PixelArrow({ className = "w-3.5 h-3.5" }: { className?: string }) {
   return (
@@ -43,6 +60,65 @@ export function BrandButton({
   onClick,
   type = "button",
 }: BrandButtonProps) {
+  const labelText = extractText(children);
+  const [displayText, setDisplayText] = useState(labelText ?? "");
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    setDisplayText(labelText ?? "");
+  }, [labelText]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (!labelText) return;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+
+    const startTime = performance.now();
+    const duration = 360;
+    let lastTick = 0;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+
+      if (now - lastTick >= 28 || progress === 1) {
+        lastTick = now;
+        const resolvedCount = Math.floor(progress * labelText.length);
+
+        const next = labelText
+          .split("")
+          .map((char, idx) => {
+            if (char === " ") return " ";
+            if (idx < resolvedCount) return char;
+            return CTA_SCRAMBLE_CHARS[
+              Math.floor(Math.random() * CTA_SCRAMBLE_CHARS.length)
+            ];
+          })
+          .join("");
+
+        setDisplayText(next);
+      }
+
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        setDisplayText(labelText);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+  };
+
+  const handleMouseLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (labelText) setDisplayText(labelText);
+  };
+
   const sizeConfig = {
     compact: {
       outer: "h-[40px] pl-4 pr-[46px] text-[12px]",
@@ -79,7 +155,18 @@ export function BrandButton({
           tone === "dark" ? "text-[#ffffff]" : "text-[#131314] group-hover/btn:text-[#ffffff] group-active/btn:text-[#ffffff]"
         }`}
       >
-        {children}
+        {labelText ? (
+          <span className="relative inline-block">
+            <span aria-hidden="true" className="invisible">
+              {labelText}
+            </span>
+            <span className="absolute inset-0 flex items-center whitespace-nowrap">
+              {displayText}
+            </span>
+          </span>
+        ) : (
+          children
+        )}
       </span>
       <span
         aria-hidden="true"
@@ -97,6 +184,8 @@ export function BrandButton({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
           className={baseClass}
         >
           {inner}
@@ -104,14 +193,25 @@ export function BrandButton({
       );
     }
     return (
-      <Link href={href} className={baseClass}>
+      <Link
+        href={href}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        className={baseClass}
+      >
         {inner}
       </Link>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} className={baseClass}>
+    <button
+      type={type}
+      onClick={onClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={baseClass}
+    >
       {inner}
     </button>
   );

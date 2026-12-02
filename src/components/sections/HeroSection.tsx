@@ -1,8 +1,21 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { BrandButton } from "@/components/ui/Button";
+
+const HERO_PARTNER_LOGOS = [
+  { name: "Ethereum EVM", label: "Ethereum", src: "/logos/ethereum.svg" },
+  { name: "Chainlink", label: "Chainlink", src: "/logos/chainlink.svg" },
+  { name: "Solidity", label: "Solidity", src: "/logos/solidity.svg" },
+  { name: "IPFS", label: "IPFS", src: "/logos/ipfs.svg" },
+  { name: "Cloudflare", label: "Cloudflare", src: "/logos/cloudflare.svg" },
+  { name: "Docker", label: "Docker", src: "/logos/docker.svg" },
+  { name: "Rust", label: "Rust", src: "/logos/rust.svg" },
+  { name: "WebAssembly", label: "WebAssembly", src: "/logos/webassembly.svg" },
+  { name: "GitHub", label: "GitHub", src: "/logos/github.svg" },
+];
 
 interface Particle {
   homeX: number;
@@ -25,6 +38,16 @@ export function HeroSection() {
   const boxCanvasRef = useRef<HTMLCanvasElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const [liveTps, setLiveTps] = useState(4128);
+  const [liveBlock, setLiveBlock] = useState(18492410);
+
+  useEffect(() => {
+    const ticker = setInterval(() => {
+      setLiveBlock((b) => b + 1);
+      setLiveTps(4100 + Math.floor(Math.random() * 90));
+    }, 2200);
+    return () => clearInterval(ticker);
+  }, []);
 
   useEffect(() => {
     let raf = 0;
@@ -127,7 +150,7 @@ export function HeroSection() {
           const lum = 0.299 * r + 0.587 * g + 0.114 * b;
 
           const inHeadlineZone =
-            x < width * 0.62 && y > height * 0.18 && y < height * 0.8;
+            Math.abs(x - width / 2) < 380 && Math.abs(y - height / 2) < 220;
 
           if (lum > 14) {
             const jx = x + (Math.random() - 0.5) * 2.2;
@@ -267,6 +290,8 @@ export function HeroSection() {
       vx: number;
       vy: number;
       size: number;
+      fixed: boolean;
+      phase: number;
     }
 
     const PAD = 24;
@@ -291,17 +316,17 @@ export function HeroSection() {
       const nextDots: BoxDot[] = [];
       const step = 7;
 
-      // Top & bottom edges
+      // Top & bottom edges (floating dotted string)
       for (let x = 0; x <= w; x += step) {
-        nextDots.push({ homeX: PAD + x, homeY: PAD, x: PAD + x, y: PAD, vx: 0, vy: 0, size: 2.2 });
-        nextDots.push({ homeX: PAD + x, homeY: PAD + h, x: PAD + x, y: PAD + h, vx: 0, vy: 0, size: 2.2 });
+        nextDots.push({ homeX: PAD + x, homeY: PAD, x: PAD + x, y: PAD, vx: 0, vy: 0, size: 2.2, fixed: false, phase: x * 0.04 });
+        nextDots.push({ homeX: PAD + x, homeY: PAD + h, x: PAD + x, y: PAD + h, vx: 0, vy: 0, size: 2.2, fixed: false, phase: x * 0.04 + 1.5 });
       }
-      // Left & right edges
+      // Left & right edges (floating dotted string)
       for (let y = step; y < h; y += step) {
-        nextDots.push({ homeX: PAD, homeY: PAD + y, x: PAD, y: PAD + y, vx: 0, vy: 0, size: 2.2 });
-        nextDots.push({ homeX: PAD + w, homeY: PAD + y, x: PAD + w, y: PAD + y, vx: 0, vy: 0, size: 2.2 });
+        nextDots.push({ homeX: PAD, homeY: PAD + y, x: PAD, y: PAD + y, vx: 0, vy: 0, size: 2.2, fixed: false, phase: y * 0.06 + 0.8 });
+        nextDots.push({ homeX: PAD + w, homeY: PAD + y, x: PAD + w, y: PAD + y, vx: 0, vy: 0, size: 2.2, fixed: false, phase: y * 0.06 + 2.3 });
       }
-      // 6 square anchor handles
+      // 6 square anchor handles — pinned firmly to their locations
       const anchors = [
         [PAD, PAD],
         [PAD + w / 2, PAD],
@@ -311,17 +336,18 @@ export function HeroSection() {
         [PAD + w, PAD + h],
       ];
       for (const [ax, ay] of anchors) {
-        nextDots.push({ homeX: ax, homeY: ay, x: ax, y: ay, vx: 0, vy: 0, size: 7.5 });
+        nextDots.push({ homeX: ax, homeY: ay, x: ax, y: ay, vx: 0, vy: 0, size: 7.5, fixed: true, phase: 0 });
       }
 
       dots = nextDots;
     };
 
-    const render = () => {
+    const render = (now: number) => {
       const cw = boxCanvas.clientWidth;
       const ch = boxCanvas.clientHeight;
       ctx.clearRect(0, 0, cw, ch);
 
+      const time = now * 0.0022;
       const radius = 64;
       const radiusSq = radius * radius;
       const spring = 0.12;
@@ -330,23 +356,35 @@ export function HeroSection() {
       ctx.fillStyle = "#e22b35";
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
-        if (mouse.active) {
-          const dx = d.x - mouse.x;
-          const dy = d.y - mouse.y;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < radiusSq && distSq > 0.01) {
-            const dist = Math.sqrt(distSq);
-            const force = (1 - dist / radius) * 18;
-            d.vx += (dx / dist) * force;
-            d.vy += (dy / dist) * force;
+        if (!d.fixed) {
+          // Keep the dotted line perfectly straight until the user hovers over the box
+          const floatX = mouse.active ? Math.cos(time * 0.9 + d.phase) * 1.4 : 0;
+          const floatY = mouse.active ? Math.sin(time + d.phase) * 1.8 : 0;
+          const targetX = d.homeX + floatX;
+          const targetY = d.homeY + floatY;
+
+          if (mouse.active) {
+            const dx = d.x - mouse.x;
+            const dy = d.y - mouse.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < radiusSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / radius) * 18;
+              d.vx += (dx / dist) * force;
+              d.vy += (dy / dist) * force;
+            }
           }
+          d.vx += (targetX - d.x) * spring;
+          d.vy += (targetY - d.y) * spring;
+          d.vx *= friction;
+          d.vy *= friction;
+          d.x += d.vx;
+          d.y += d.vy;
+        } else {
+          // Big red anchor blocks stick strictly to their exact home coordinates
+          d.x = d.homeX;
+          d.y = d.homeY;
         }
-        d.vx += (d.homeX - d.x) * spring;
-        d.vy += (d.homeY - d.y) * spring;
-        d.vx *= friction;
-        d.vy *= friction;
-        d.x += d.vx;
-        d.y += d.vy;
 
         const half = d.size / 2;
         ctx.fillRect(d.x - half, d.y - half, d.size, d.size);
@@ -412,60 +450,61 @@ export function HeroSection() {
         className="absolute inset-0 pointer-events-none"
       />
 
-      {/* Left & Bottom Scrim for Razor-Sharp Headline & Card Contrast */}
+      {/* Center & Bottom Scrim for Razor-Sharp Headline & Card Contrast */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 760px 480px at 26% 52%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 60%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.85) 100%)",
+            "radial-gradient(ellipse 760px 440px at 50% 48%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%), linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.85) 100%)",
         }}
       />
 
-      {/* Left-Aligned Top Headline/Subheading + Bottom CTAs & Bottom-Right Updates Card */}
+      {/* Centered Headline, Subheadline & CTAs + Full-Bleed Bottom Live Stats & Partner Logos */}
       <div
         ref={contentRef}
-        className="relative z-10 flex-1 w-full editorial-container pt-32 sm:pt-36 lg:pt-44 pb-10 sm:pb-12 lg:pb-14 flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-10 pointer-events-none will-change-transform"
+        className="relative z-10 flex-1 w-full pt-24 pb-5 flex flex-col items-center justify-between gap-6 pointer-events-none will-change-transform"
       >
-        {/* Left Column: Top Headline & Subheadline, Bottom Brand CTAs */}
-        <div className="w-full lg:max-w-[780px] flex flex-col justify-between items-start text-left gap-10">
-          <div className="flex flex-col items-start">
-            <h1
-              className="text-[clamp(3rem,6.8vw,96px)] font-black uppercase leading-[0.96] tracking-[-0.03em] text-[#ffffff] flex flex-col items-start"
-              style={{
-                fontFamily:
-                  'Aeonik, var(--font-geist-sans), GeistSans, "GeistSans Fallback", sans-serif',
-              }}
+        <div aria-hidden="true" className="hidden lg:block h-2" />
+
+        {/* Center Column: Headline, Subheadline & Brand CTAs */}
+        <div className="editorial-container w-full flex flex-col items-center text-center">
+          <div className="w-full max-w-[780px] flex flex-col items-center text-center">
+          <h1
+            className="text-[clamp(3rem,6.8vw,96px)] font-black uppercase leading-[0.96] tracking-[-0.03em] text-[#ffffff] flex flex-col items-center"
+            style={{
+              fontFamily:
+                'Aeonik, var(--font-geist-sans), GeistSans, "GeistSans Fallback", sans-serif',
+            }}
+          >
+            <span>TECHNOLOGY</span>
+
+            {/* Red Dotted Bounding Box around "THAT SCALES WITH YOU" — stationary box; red dots repel & spring like background dots on hover */}
+            <span
+              ref={boxRef}
+              className="pointer-events-auto relative inline-flex items-center justify-center mt-3 px-6 py-2.5 select-none"
             >
-              <span>TECHNOLOGY</span>
+              <canvas
+                ref={boxCanvasRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-6 -left-6"
+              />
 
-              {/* Red Dotted Bounding Box around "THAT SCALES WITH YOU" — stationary box; red dots repel & spring like background dots on hover */}
-              <span
-                ref={boxRef}
-                className="pointer-events-auto relative inline-flex items-center justify-center mt-3 px-6 py-2.5 select-none"
-              >
-                <canvas
-                  ref={boxCanvasRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-6 -left-6"
-                />
-
-                <span className="relative z-10 text-[#ffffff] text-[clamp(1.4rem,3.1vw,44px)] font-extrabold uppercase tracking-[0.02em] leading-[1.05] sm:whitespace-nowrap">
-                  THAT SCALES WITH YOU
-                </span>
+              <span className="relative z-10 text-[#ffffff] text-[clamp(1.4rem,3.1vw,44px)] font-extrabold uppercase tracking-[0.02em] leading-[1.05] sm:whitespace-nowrap">
+                THAT SCALES WITH YOU
               </span>
-            </h1>
+            </span>
+          </h1>
 
-            <div className="mt-9 sm:mt-11 pt-6 border-t border-white/10 max-w-[540px]">
-              <p className="text-[14px] sm:text-[16px] font-normal leading-[1.65] text-[#E5E7EB]">
-                MST is the enterprise-ready blockchain for payments,
-                tokenization, identity, and real-world systems. EVM-compatible,
-                fast, and affordable at any volume.
-              </p>
-            </div>
+          <div className="mt-7 sm:mt-8 pt-5 border-t border-white/10 max-w-[580px] mx-auto">
+            <p className="text-[14px] sm:text-[16px] font-normal leading-[1.65] text-[#E5E7EB]">
+              MST is the enterprise-ready blockchain for payments, tokenization,
+              identity, and real-world systems. EVM-compatible, fast, and
+              affordable at any volume.
+            </p>
           </div>
 
-          <div className="pointer-events-auto flex flex-wrap items-center gap-4">
+          <div className="pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-4">
             <BrandButton href="/enterprise#contact" tone="dark" size="lg">
               Talk to Our Team
             </BrandButton>
@@ -474,40 +513,195 @@ export function HeroSection() {
             </BrandButton>
           </div>
         </div>
+        </div>
 
-        {/* Right Column: Clean Minimal Update Card (Image + Date + Bold Headline + Small Desc) */}
-        <aside
-          aria-label="Latest Ecosystem Update"
-          className="pointer-events-auto lg:self-end w-full max-w-[300px] lg:w-[290px] shrink-0"
-        >
-          <Link
-            href="/news"
-            className="group block overflow-hidden rounded-[12px] bg-[#141518]/90 hover:bg-[#1A1C21]/95 backdrop-blur-md border border-white/10 hover:border-[#e22b35]/60 text-left transition-all duration-300"
+        {/* Bottom Hero Bar: Full-Width Architectural Live Telemetry + Infinite Partner Logos */}
+        <div className="pointer-events-auto w-full flex flex-col gap-3">
+          <a
+            href="https://mstscan.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View live MST Chain network stats on MST Scan"
+            className="group/stats relative w-full border-y border-white/12 bg-gradient-to-b from-white/[0.035] to-transparent backdrop-blur-[2px] transition-colors duration-300 hover:border-white/25 hover:from-white/[0.055]"
           >
-            <div className="h-[112px] w-full overflow-hidden bg-[#1D1F24]">
-              <img
-                src="/images/section-enterprise.jpg"
-                alt="Enterprise RWA & Payments on MST"
-                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-
-            <div className="p-4">
-              <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[#9CA3AF]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#e22b35]" />
-                <span>Dec 2026</span>
+            <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_auto] items-stretch divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+              {/* Left: Network Status & Brand */}
+              <div className="flex items-center justify-between lg:justify-start gap-3 px-6 py-3 lg:px-10">
+                <div className="flex items-center gap-2.5">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22c55e]" />
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-white">
+                    LIVE NETWORK STATS
+                  </span>
+                </div>
               </div>
 
-              <h3 className="mt-2 text-[15px] font-bold leading-[1.3] tracking-[-0.01em] text-[#ffffff] group-hover:text-[#e22b35] transition-colors">
-                Enterprise RWA &amp; Payments on MST
-              </h3>
+              {/* Center: 4 Architectural Telemetry Cells */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-white/10">
+                <div className="flex flex-col justify-center px-4 py-2.5 lg:px-6">
+                  <span className="text-[10px] font-medium tracking-[0.04em] text-white/45">
+                    Throughput
+                  </span>
+                  <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] text-white">
+                      {liveTps.toLocaleString("en-US")}
+                    </span>
+                    <span className="text-[11px] font-mono text-white/45">
+                      TPS
+                    </span>
+                  </div>
+                </div>
 
-              <p className="mt-1.5 text-[12px] leading-[1.5] text-[#9CA3AF]">
-                Institutional asset settlement at 4,000+ TPS with deterministic
-                PoSA finality.
-              </p>
+                <div className="flex flex-col justify-center px-4 py-2.5 lg:px-6">
+                  <span className="text-[10px] font-medium tracking-[0.04em] text-white/45">
+                    Latest Block
+                  </span>
+                  <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] text-white">
+                      #{liveBlock.toLocaleString("en-US")}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-center px-4 py-2.5 lg:px-6">
+                  <span className="text-[10px] font-medium tracking-[0.04em] text-white/45">
+                    Block Finality
+                  </span>
+                  <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] text-white">
+                      3.0s
+                    </span>
+                    <span className="text-[11px] font-mono text-[#e22b35]">
+                      PoSA
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-center px-4 py-2.5 lg:px-6">
+                  <span className="text-[10px] font-medium tracking-[0.04em] text-white/45">
+                    Avg Tx Fee
+                  </span>
+                  <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] text-white">
+                      ~0.001
+                    </span>
+                    <span className="text-[11px] font-mono text-white/45">
+                      MSTC
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Explorer Action */}
+              <div className="flex items-center justify-end px-6 py-2.5 lg:px-10">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.02em] text-white/85 transition-all duration-200 group-hover/stats:border-[#e22b35] group-hover/stats:bg-[#e22b35] group-hover/stats:text-white">
+                  <span>mstscan.com</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/stats:translate-x-0.5 group-hover/stats:-translate-y-0.5" />
+                </span>
+              </div>
             </div>
-          </Link>
+          </a>
+
+          {/* Infinite White Partner Logos Strip at End of Hero */}
+          <div
+            className="w-full overflow-hidden pt-2"
+            style={{
+              maskImage:
+                "linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%)",
+            }}
+          >
+            <div className="hero-partner-marquee flex w-max items-center gap-10 sm:gap-14 py-1">
+              {[...HERO_PARTNER_LOGOS, ...HERO_PARTNER_LOGOS].map((logo, idx) => (
+                <div
+                  key={`${logo.name}-${idx}`}
+                  className="flex items-center gap-2.5 shrink-0 select-none opacity-100 transition-opacity"
+                >
+                  <img
+                    src={logo.src}
+                    alt={logo.name}
+                    className="h-5 w-5 object-contain brightness-0 invert drop-shadow-[0_0_8px_rgba(255,255,255,0.28)]"
+                  />
+                  <span className="text-[13px] font-semibold tracking-[-0.01em] text-[#FFFFFF]">
+                    {logo.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <style jsx>{`
+            @keyframes heroPartnerMarquee {
+              0% {
+                transform: translate3d(0, 0, 0);
+              }
+              100% {
+                transform: translate3d(-50%, 0, 0);
+              }
+            }
+            .hero-partner-marquee {
+              animation: heroPartnerMarquee 22s linear infinite;
+              will-change: transform;
+            }
+            .hero-partner-marquee:hover {
+              animation-play-state: paused;
+            }
+          `}</style>
+        </div>
+
+        {/* Right-Edge Docked "LATEST FROM MST" Pull-Tab + Slide-Out Update Card */}
+        <aside
+          aria-label="Latest Ecosystem Update"
+          className="pointer-events-auto group/update fixed right-0 top-1/2 -translate-y-1/2 z-40 hidden lg:flex items-center"
+        >
+          {/* Vertical Pull-Tab (Always Visible on Right Edge) */}
+          <div className="relative flex flex-col items-center justify-between py-4 px-2.5 h-[196px] rounded-l-[14px] bg-[#141518]/95 backdrop-blur-md border border-r-0 border-white/15 border-l-[3px] border-l-[#e22b35] shadow-[0_12px_36px_rgba(0,0,0,0.65)] cursor-pointer transition-transform duration-300 group-hover/update:translate-x-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#e22b35] shadow-[0_0_10px_rgba(226,43,53,0.9)]" />
+            <span
+              className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4D4D8] whitespace-nowrap"
+              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+            >
+              LATEST FROM MST
+            </span>
+            <span className="w-6 h-6 rounded-full bg-[#27272A] text-[10px] font-bold text-[#ffffff] flex items-center justify-center">
+              01
+            </span>
+          </div>
+
+          {/* Slide-Out Update Card on Hover */}
+          <div className="w-0 overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/update:w-[290px]">
+            <Link
+              href="/news"
+              className="block w-[290px] overflow-hidden rounded-l-[14px] bg-[#141518]/95 backdrop-blur-xl border border-r-0 border-white/15 text-left shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+            >
+              <div className="h-[116px] w-full overflow-hidden bg-[#1D1F24]">
+                <img
+                  src="/images/section-enterprise.jpg"
+                  alt="Enterprise RWA & Payments on MST"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+
+              <div className="p-4">
+                <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[#9CA3AF]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e22b35]" />
+                  <span>Dec 2026</span>
+                </div>
+
+                <h3 className="mt-2 text-[15px] font-bold leading-[1.3] tracking-[-0.01em] text-[#ffffff]">
+                  Enterprise RWA &amp; Payments on MST
+                </h3>
+
+                <p className="mt-1.5 text-[12px] leading-[1.5] text-[#9CA3AF]">
+                  Institutional asset settlement at 4,000+ TPS with
+                  deterministic PoSA finality.
+                </p>
+              </div>
+            </Link>
+          </div>
         </aside>
       </div>
     </section>
