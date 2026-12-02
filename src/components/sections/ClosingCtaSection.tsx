@@ -232,7 +232,7 @@ export function ClosingCtaSection() {
 
             <p className="text-[14px] sm:text-[15px] leading-[1.6] text-white/85 max-w-[440px]">
               Tell us what you want to run on MST, and our team will show you
-              how. EVM-compatible, fast finality, and predictable fees.
+              how.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-3">
