@@ -48,6 +48,7 @@ interface BrandButtonProps {
   className?: string;
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
+  icon?: React.ReactNode;
 }
 
 export function BrandButton({
@@ -59,6 +60,7 @@ export function BrandButton({
   className = "",
   onClick,
   type = "button",
+  icon,
 }: BrandButtonProps) {
   const labelText = extractText(children);
   const [displayText, setDisplayText] = useState(labelText ?? "");
@@ -172,7 +174,7 @@ export function BrandButton({
         aria-hidden="true"
         className={`theme-keep-dark pointer-events-none absolute top-[3px] bottom-[3px] z-10 flex items-center justify-center text-[#ffffff] transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${sizeConfig.iconWrap}`}
       >
-        <PixelArrow className="w-3.5 h-3.5" />
+        {icon ?? <PixelArrow className="w-3.5 h-3.5" />}
       </span>
     </>
   );
