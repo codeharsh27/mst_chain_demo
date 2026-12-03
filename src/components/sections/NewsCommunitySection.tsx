@@ -45,7 +45,7 @@ const BLOG_CARDS = [
     summary:
       "How teams anchor off-chain business computation onto MST Chain using standard Hardhat, Remix, and Truffle workflows.",
     image: "/images/section-developers.jpg",
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     tag: "UX & Onboarding",
@@ -54,7 +54,7 @@ const BLOG_CARDS = [
     summary:
       "Why mobile-number and social login onboarding unlocks mainstream consumer adoption for enterprise dApps.",
     image: "/images/section-developers.jpg",
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     tag: "Consensus",
@@ -97,7 +97,7 @@ const COMMUNITY_LINKS = [
     title: "Grants",
     description:
       "Access technical mentorship and ecosystem grants for teams shipping on MST Mainnet.",
-    href: "/developers",
+    href: "/developerhub",
     cta: "Apply for Grants",
   },
 ];

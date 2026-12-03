@@ -39,7 +39,7 @@ const INDUSTRY_ROWS: IndustryRow[] = [
     headline: "Payments and agentic settlement in three seconds",
     description:
       "Power non-custodial atomic swaps with FortunaX, merchant settlement with ChainPay, and ~0.001 MSTC micro-transactions at 4,000+ TPS.",
-    href: "/developers",
+    href: "/developerhub",
     image: "/images/section-architecture.jpg",
   },
   {

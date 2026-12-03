@@ -248,7 +248,7 @@ export function ResourceHubSection() {
                   : "opacity-0 translate-y-3"
               }`}
             >
-              <BrandButton href="/developers" tone="light" size="default">
+              <BrandButton href="/developerhub" tone="light" size="default">
                 Visit Build MST
               </BrandButton>
             </div>

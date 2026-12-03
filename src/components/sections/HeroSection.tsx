@@ -516,7 +516,7 @@ export function HeroSection() {
             <BrandButton href="/enterprise#contact" tone="dark" size="lg">
               Talk to Our Team
             </BrandButton>
-            <BrandButton href="/developers" tone="light" size="lg">
+            <BrandButton href="/developerhub" tone="light" size="lg">
               Start Building
             </BrandButton>
           </div>

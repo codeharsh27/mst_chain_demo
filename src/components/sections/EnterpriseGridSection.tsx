@@ -32,7 +32,7 @@ const CARDS = [
       "Engineering Blog · How teams anchor off-chain business computation onto MST Chain using Hardhat, Remix, MetaMask, and Truffle.",
     image: "/images/section-developers.jpg",
     icon: Cpu,
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     title: "SARAL SDK: Zero-Seed Onboarding",
@@ -41,7 +41,7 @@ const CARDS = [
       "Product Blog · Why mobile-number and social login onboarding removes wallet friction and unlocks mainstream consumer adoption.",
     image: "/images/section-developers.jpg",
     icon: Smartphone,
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     title: "MST Validator Fellowship Program",
@@ -59,7 +59,7 @@ const CARDS = [
       "Community · Access technical mentorship and ecosystem grants for teams shipping RWA, payments, digital identity, and AI applications.",
     image: "/images/section-developers.jpg",
     icon: Coins,
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     title: "Global Events & Ambassador Hubs",

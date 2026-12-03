@@ -14,7 +14,7 @@ const ITEMS = [
     metrics: ["3s Blocks", "~0.001 MSTC", "4,000+ TPS"],
     image: "/images/section-enterprise.jpg",
     imageCaption: "High-Throughput Settlement",
-    href: "/developers",
+    href: "/developerhub",
     external: false,
   },
   {
@@ -25,7 +25,7 @@ const ITEMS = [
     metrics: ["Solidity & EVM", "Hardhat / Remix", "WASMify"],
     image: "/images/section-enterprise.jpg",
     imageCaption: "Drop-In EVM + WASMify",
-    href: "/developers",
+    href: "/developerhub",
     external: false,
   },
   {

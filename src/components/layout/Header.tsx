@@ -50,7 +50,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Builders",
             description: "EVM + WASMify smart contract infrastructure",
-            href: "/developers",
+            href: "/developerhub",
           },
           {
             label: "Communities",
@@ -97,7 +97,7 @@ const NAV_SECTIONS: NavSection[] = [
       tag: "Build",
       title: "Deploy with EVM tooling, WASMify, and SARAL.",
       image: "/images/section-enterprise.jpg",
-      href: "/developers",
+      href: "/developerhub",
     },
     columns: [
       {
@@ -106,7 +106,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Developer Hub",
             description: "RPC endpoints, tooling, and quickstarts",
-            href: "/developers",
+            href: "/developerhub",
           },
           {
             label: "Validators",
@@ -116,7 +116,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Documentation",
             description: "Architecture specs & deployment guides",
-            href: "/developers",
+            href: "/developerhub",
           },
         ],
       },
@@ -184,7 +184,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "MST Buddy",
             description: "Developer & wallet companion",
-            href: "/developers",
+            href: "/developerhub",
           },
           {
             label: "ChainPay",
@@ -214,7 +214,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Grants",
             description: "Funding for teams shipping on MST",
-            href: "/developers",
+            href: "/developerhub",
           },
           {
             label: "Events",
@@ -487,7 +487,7 @@ export function Header() {
             <ThemePillSwitch isLight={isLight} onClick={toggleTheme} />
 
             <BrandButton
-              href="/developers"
+              href="/developerhub"
               tone={isLight ? "dark" : "light"}
               size="compact"
             >
@@ -690,7 +690,7 @@ export function Header() {
           </nav>
 
           <BrandButton
-            href="/developers"
+            href="/developerhub"
             tone="light"
             size="default"
             onClick={() => setMobileOpen(false)}

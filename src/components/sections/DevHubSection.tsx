@@ -42,7 +42,7 @@ export function DevHubSection() {
             </p>
 
             <div className="flex flex-wrap gap-4 pt-2">
-              <Button href="/developers" variant="primary">
+              <Button href="/developerhub" variant="primary">
                 Developer Hub
               </Button>
               <Button

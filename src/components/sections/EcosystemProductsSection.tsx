@@ -11,7 +11,7 @@ const ECOSYSTEM_PRODUCTS = [
     image: "/images/section-developers.jpg",
     description:
       "A secure multi-chain wallet for transactions, cross-chain transfers, and advanced security.",
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     name: "MST Buddy",
@@ -19,7 +19,7 @@ const ECOSYSTEM_PRODUCTS = [
     image: "/images/section-developers.jpg",
     description:
       "An AI assistant that explains, guides, and supports you across the MST ecosystem, 24/7.",
-    href: "/developers",
+    href: "/developerhub",
   },
   {
     name: "ChainPay",

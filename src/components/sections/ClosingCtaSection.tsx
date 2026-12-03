@@ -236,7 +236,7 @@ export function ClosingCtaSection() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-3">
-              <BrandButton href="/developers" tone="light" size="default">
+              <BrandButton href="/developerhub" tone="light" size="default">
                 Start Building
               </BrandButton>
               <BrandButton href="/enterprise#contact" tone="dark" size="default">
