@@ -65,7 +65,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Payments",
             description: "Fast finality settlement at low cost",
-            href: "/enterprise",
+            href: "/payments",
           },
           {
             label: "Tokenization",

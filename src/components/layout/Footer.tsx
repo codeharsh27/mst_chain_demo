@@ -101,7 +101,7 @@ const FOOTER_COLUMNS = [
   {
     heading: "Use Cases",
     links: [
-      { label: "Payments", href: "/enterprise" },
+      { label: "Payments", href: "/payments" },
       { label: "Tokenization", href: "/enterprise" },
       { label: "Digital Identity", href: "/enterprise" },
       { label: "Supply Chain", href: "/enterprise" },
