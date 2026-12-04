@@ -97,7 +97,7 @@ const COMMUNITY_LINKS = [
     title: "Grants",
     description:
       "Access technical mentorship and ecosystem grants for teams shipping on MST Mainnet.",
-    href: "/developerhub",
+    href: "/grants",
     cta: "Apply for Grants",
   },
 ];

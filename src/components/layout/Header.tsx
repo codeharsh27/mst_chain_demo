@@ -214,12 +214,12 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Grants",
             description: "Funding for teams shipping on MST",
-            href: "/developerhub",
+            href: "/grants",
           },
           {
             label: "Events",
             description: "Summits, hackathons & fellowships",
-            href: "/enterprise",
+            href: "/events",
           },
         ],
       },

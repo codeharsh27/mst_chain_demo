@@ -128,8 +128,8 @@ const FOOTER_COLUMNS = [
       { label: "ProofEasy", href: "/enterprise" },
       { label: "MST DAO", href: "/about" },
       { label: "Ambassadors", href: "/about" },
-      { label: "Grants", href: "/developerhub" },
-      { label: "Events", href: "/news" },
+      { label: "Grants", href: "/grants" },
+      { label: "Events", href: "/events" },
     ],
   },
   {
