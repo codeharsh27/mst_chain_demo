@@ -2,15 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Calendar,
-  GraduationCap,
-  MapPin,
-} from "lucide-react";
+import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { BrandButton } from "@/components/ui/Button";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { COLLEGE_EVENTS } from "@/data/events";
 
@@ -28,58 +22,70 @@ export default function UniversityEventsPage() {
       <Header />
 
       <main className="flex-1 overflow-x-clip pt-20">
-        {/* 1. University Hero with Campus / Developer Background */}
+        {/* 1. University Hero with Live Campus Workshop Background (Light & Dark Mode) */}
         <section
           aria-label="University Events Hero"
-          className="theme-keep-dark relative w-full min-h-[calc(100vh-5rem)] flex items-end py-16 lg:py-24 border-b border-white/10 overflow-hidden bg-[#05070B]"
+          className={`relative w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between py-10 lg:py-16 border-b overflow-hidden ${
+            isLight
+              ? "border-black/10 bg-[#F7F6F2]"
+              : "border-white/10 bg-[#05070B]"
+          }`}
         >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
           >
             <img
-              src="/images/section-developers.jpg"
+              src="/images/university-live-hero.jpg"
               alt=""
-              className="h-full w-full object-cover object-center opacity-80"
+              className="h-full w-full object-cover object-center opacity-100"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/75 to-[#000000]/35" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/88 via-transparent to-transparent" />
+            <div
+              className={`absolute inset-0 ${
+                isLight
+                  ? "bg-gradient-to-tr from-[#F7F6F2]/92 via-[#F7F6F2]/42 to-transparent"
+                  : "bg-gradient-to-tr from-[#000000]/88 via-[#000000]/32 to-transparent"
+              }`}
+            />
           </div>
 
-          <div className="relative z-10 editorial-container w-full flex flex-col gap-6">
+          <div className="relative z-10 editorial-container w-full">
             <Link
               href="/events"
-              className="inline-flex items-center gap-2 self-start text-[13px] font-semibold text-white/75 hover:text-[#e22b35] transition-colors"
+              className={`inline-flex items-center gap-2 self-start text-[13px] font-semibold transition-colors hover:text-[#e22b35] ${
+                isLight ? "text-[#374151]" : "text-white/80"
+              }`}
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to All Events</span>
             </Link>
+          </div>
 
-            <div className="inline-flex items-center gap-2 self-start rounded-full bg-[#e22b35] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>Colleges &amp; Universities</span>
-            </div>
-
+          <div className="relative z-10 editorial-container w-full flex flex-col gap-5 mt-auto pt-16">
             <h1
-              className="max-w-[780px] text-[38px] sm:text-[54px] lg:text-[66px] font-black uppercase leading-[0.98] tracking-[-0.03em] text-white"
+              className="max-w-[780px] text-[38px] sm:text-[54px] lg:text-[66px] font-black uppercase leading-[0.98] tracking-[-0.03em] text-[#ffffff]"
               style={{
                 fontFamily:
                   'Aeonik, var(--font-geist-sans), GeistSans, "GeistSans Fallback", sans-serif',
               }}
             >
-              CampusVerse
-              <span className="block text-[#e22b35]">University Editions.</span>
+              Colleges &amp;
+              <span className="block text-[#e22b35]">Universities.</span>
             </h1>
 
-            <p className="max-w-[580px] text-[16px] leading-[1.65] text-[#C6CCCD]">
+            <p
+              className={`max-w-[580px] text-[16px] leading-[1.65] ${
+                isLight ? "text-[#374151]" : "text-[#C6CCCD]"
+              }`}
+            >
               Bringing blockchain concepts off the slides and onto the
-              blackboard — sessions built around curiosity, discussion, and
-              hands-on learning across colleges and universities.
+              blackboard — CampusVerse sessions built around curiosity,
+              discussion, and hands-on learning.
             </p>
           </div>
         </section>
 
-        {/* 2. University Events Only List */}
+        {/* 2. University Events Only Grid (Exact Replica of Corporate 2-Col Landscape Cards) */}
         <section
           aria-label="University Events List"
           className="relative w-full py-16 lg:py-24 overflow-hidden"
@@ -147,55 +153,113 @@ export default function UniversityEventsPage() {
               >
                 <p className="text-[15px] text-[#9AA3A6]">
                   No upcoming university editions scheduled yet. Switch to
-                  &ldquo;All&rdquo; or &ldquo;Past&rdquo; to view CampusVerse
+                  &ldquo;All&rdquo; or &ldquo;Past&rdquo; to explore CampusVerse
                   DDU Edition.
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {filtered.map((ev) => (
-                  <article
+                  <Link
                     key={ev.slug}
-                    className={`rounded-[20px] border p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center transition-all duration-300 ${
+                    href={`/events/${ev.slug}`}
+                    className={`group relative min-h-[290px] sm:min-h-[320px] rounded-[20px] border p-7 sm:p-9 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#e22b35]/65 ${
                       isLight
-                        ? "bg-white border-black/15 shadow-[0_10px_28px_rgba(15,23,42,0.05)] hover:border-[#e22b35]/60"
-                        : "bg-[#0B0D12] border-white/15 hover:border-[#e22b35]/60"
+                        ? "bg-white border-black/12 text-[#111315] shadow-[0_14px_40px_rgba(15,23,42,0.08)]"
+                        : "bg-[#070A12] border-white/15 text-white shadow-[0_24px_70px_rgba(0,0,0,0.45)]"
                     }`}
                   >
-                    <div className="lg:col-span-8 flex flex-col gap-3">
-                      <div className="flex flex-wrap items-center gap-3 text-[12.5px] text-[#9AA3A6]">
-                        <span className="rounded bg-[#e22b35]/15 px-2.5 py-0.5 text-[#e22b35] font-semibold">
-                          {ev.status}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#e22b35]" />
-                          {ev.date}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#e22b35]" />
-                          {ev.location}
-                        </span>
-                      </div>
+                    {/* Full-Bleed Right-Weighted Visual Background */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                    >
+                      <img
+                        src="/images/event-campusverse.jpg"
+                        alt=""
+                        className={`h-full w-full object-cover object-right transition-transform duration-700 group-hover:scale-[1.04] ${
+                          isLight ? "opacity-90" : "opacity-85"
+                        }`}
+                      />
+                      <div
+                        className={`absolute inset-0 ${
+                          isLight
+                            ? "bg-gradient-to-r from-white via-white/88 to-white/15"
+                            : "bg-gradient-to-r from-[#070A12]/96 via-[#070A12]/80 to-[#070A12]/20"
+                        }`}
+                      />
+                      <div
+                        className={`absolute inset-0 ${
+                          isLight
+                            ? "bg-gradient-to-t from-white/85 via-transparent to-white/35"
+                            : "bg-gradient-to-t from-[#070A12]/85 via-transparent to-[#070A12]/35"
+                        }`}
+                      />
+                    </div>
 
-                      <h3 className="text-[22px] sm:text-[26px] font-bold leading-[1.22] tracking-[-0.02em] text-[#ffffff]">
+                    {/* Top Brand / Category Row */}
+                    <div className="relative z-10 flex items-center justify-between gap-3">
+                      <span
+                        className={`inline-flex items-center gap-2 text-[12px] font-semibold tracking-[-0.01em] ${
+                          isLight ? "text-[#111315]" : "text-white/90"
+                        }`}
+                      >
+                        <span className="w-2 h-2 rounded-full bg-[#e22b35]" />
+                        {ev.category}
+                      </span>
+                      <span
+                        className={`rounded-full border backdrop-blur-sm px-3 py-0.5 text-[11px] font-semibold ${
+                          isLight
+                            ? "border-black/15 bg-white/85 text-[#111315]"
+                            : "border-white/20 bg-white/10 text-white/90"
+                        }`}
+                      >
+                        {ev.status}
+                      </span>
+                    </div>
+
+                    {/* Left-Aligned Display Title + Summary + Bottom Pills */}
+                    <div className="relative z-10 max-w-[380px] flex flex-col gap-3 mt-8">
+                      <h3
+                        className={`text-[22px] sm:text-[26px] font-bold leading-[1.15] tracking-[-0.02em] transition-colors group-hover:text-[#e22b35] ${
+                          isLight ? "text-[#111315]" : "text-white"
+                        }`}
+                      >
                         {ev.title}
                       </h3>
 
-                      <p className="text-[14.5px] leading-[1.65] text-[#9AA3A6]">
+                      <p
+                        className={`text-[13.5px] leading-[1.55] line-clamp-2 ${
+                          isLight ? "text-[#4B5563]" : "text-[#C6CCCD]"
+                        }`}
+                      >
                         {ev.summary}
                       </p>
-                    </div>
 
-                    <div className="lg:col-span-4 flex lg:justify-end">
-                      <BrandButton
-                        href={`/events/${ev.slug}`}
-                        tone={isLight ? "dark" : "light"}
-                        size="compact"
-                      >
-                        Explore Event Details
-                      </BrandButton>
+                      <div className="pt-2 flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border backdrop-blur-sm px-3 py-1 text-[11px] font-medium ${
+                            isLight
+                              ? "border-black/12 bg-white/90 text-[#111315]"
+                              : "border-white/20 bg-white/10 text-white/90"
+                          }`}
+                        >
+                          <Calendar className="w-3 h-3 text-[#e22b35]" />
+                          {ev.date}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border backdrop-blur-sm px-3 py-1 text-[11px] font-medium ${
+                            isLight
+                              ? "border-black/12 bg-white/90 text-[#111315]"
+                              : "border-white/20 bg-white/10 text-white/90"
+                          }`}
+                        >
+                          <MapPin className="w-3 h-3 text-[#e22b35]" />
+                          {ev.location}
+                        </span>
+                      </div>
                     </div>
-                  </article>
+                  </Link>
                 ))}
               </div>
             )}

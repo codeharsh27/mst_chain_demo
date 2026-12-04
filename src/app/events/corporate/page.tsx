@@ -28,40 +28,48 @@ export default function CorporateEventsPage() {
       <Header />
 
       <main className="flex-1 overflow-x-clip pt-20">
-        {/* 1. Corporate Hero with Corporate Summit Background */}
+        {/* 1. Corporate Hero with Live Summit Background (Light & Dark Mode) */}
         <section
           aria-label="Corporate Events Hero"
-          className="theme-keep-dark relative w-full min-h-[calc(100vh-5rem)] flex items-end py-16 lg:py-24 border-b border-white/10 overflow-hidden bg-[#05070B]"
+          className={`relative w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between py-10 lg:py-16 border-b overflow-hidden ${
+            isLight
+              ? "border-black/10 bg-[#F7F6F2]"
+              : "border-white/10 bg-[#05070B]"
+          }`}
         >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
           >
             <img
-              src="/images/corporate-stage-hero.jpg"
+              src="/images/corporate-live-hero.jpg"
               alt=""
-              className="h-full w-full object-cover object-center opacity-85"
+              className="h-full w-full object-cover object-center opacity-100"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/72 to-[#000000]/35" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/85 via-transparent to-transparent" />
+            <div
+              className={`absolute inset-0 ${
+                isLight
+                  ? "bg-gradient-to-tr from-[#F7F6F2]/92 via-[#F7F6F2]/42 to-transparent"
+                  : "bg-gradient-to-tr from-[#000000]/88 via-[#000000]/32 to-transparent"
+              }`}
+            />
           </div>
 
-          <div className="relative z-10 editorial-container w-full flex flex-col gap-6">
+          <div className="relative z-10 editorial-container w-full">
             <Link
               href="/events"
-              className="inline-flex items-center gap-2 self-start text-[13px] font-semibold text-white/75 hover:text-[#e22b35] transition-colors"
+              className={`inline-flex items-center gap-2 self-start text-[13px] font-semibold transition-colors hover:text-[#e22b35] ${
+                isLight ? "text-[#374151]" : "text-white/80"
+              }`}
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to All Events</span>
             </Link>
+          </div>
 
-            <div className="inline-flex items-center gap-2 self-start rounded-full bg-[#e22b35] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Ecosystem Summits &amp; Corporate</span>
-            </div>
-
+          <div className="relative z-10 editorial-container w-full flex flex-col gap-5 mt-auto pt-16">
             <h1
-              className="max-w-[780px] text-[38px] sm:text-[54px] lg:text-[66px] font-black uppercase leading-[0.98] tracking-[-0.03em] text-white"
+              className="max-w-[780px] text-[38px] sm:text-[54px] lg:text-[66px] font-black uppercase leading-[0.98] tracking-[-0.03em] text-[#ffffff]"
               style={{
                 fontFamily:
                   'Aeonik, var(--font-geist-sans), GeistSans, "GeistSans Fallback", sans-serif',
@@ -71,7 +79,11 @@ export default function CorporateEventsPage() {
               <span className="block text-[#e22b35]">&amp; Global Summits.</span>
             </h1>
 
-            <p className="max-w-[580px] text-[16px] leading-[1.65] text-[#C6CCCD]">
+            <p
+              className={`max-w-[580px] text-[16px] leading-[1.65] ${
+                isLight ? "text-[#374151]" : "text-[#C6CCCD]"
+              }`}
+            >
               Explore our summit presentations, developer conferences, validator
               bootcamps, and industrial collaborations across India and global
               Web3 hubs.
