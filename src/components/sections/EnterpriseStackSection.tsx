@@ -12,7 +12,7 @@ const ITEMS = [
     description:
       "Three-second blocks and fees around 0.001 MSTC mean your transactions confirm quickly, and your cost per transaction stays predictable as volume grows.",
     metrics: ["3s Blocks", "~0.001 MSTC", "4,000+ TPS"],
-    image: "/images/section-enterprise.jpg",
+    image: "/images/assets/second_section_image/enterprise1.png",
     imageCaption: "High-Throughput Settlement",
     href: "/developerhub",
     external: false,
@@ -23,7 +23,7 @@ const ITEMS = [
     description:
       "MST is fully EVM-compatible, so your team can use Solidity, MetaMask, Remix, Hardhat, and Truffle as they areâ€”plus WASMify to anchor existing app logic.",
     metrics: ["Solidity & EVM", "Hardhat / Remix", "WASMify"],
-    image: "/images/section-enterprise.jpg",
+    image: "/images/assets/second_section_image/integrate2.png",
     imageCaption: "Drop-In EVM + WASMify",
     href: "/developerhub",
     external: false,
@@ -34,7 +34,7 @@ const ITEMS = [
     description:
       "With the SARAL Protocol SDK, users join with a mobile number or a social login. No seed phrases or wallet setup, so adoption never stalls.",
     metrics: ["SARAL SDK", "Mobile & Social", "Zero Seed Phrase"],
-    image: "/images/section-enterprise.jpg",
+    image: "/images/assets/second_section_image/saral3.png",
     imageCaption: "Frictionless Onboarding",
     href: "/#architecture",
     external: false,
@@ -45,7 +45,7 @@ const ITEMS = [
     description:
       "Proof of Staked Authority gives fast finality and validator-secured consensus with low energy use. Every result is transparent and tamper-proof.",
     metrics: ["PoSA Consensus", "Low Energy", "MST Scan Audit"],
-    image: "/images/section-enterprise.jpg",
+    image: "/images/assets/second_section_image/trust4.png",
     imageCaption: "Publicly Auditable Consensus",
     href: "https://mstscan.com",
     external: true,
