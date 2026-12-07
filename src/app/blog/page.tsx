@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, Calendar, Clock, ArrowUpRight, Check } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import {
+  X,
+  Calendar,
+  Clock,
+  ArrowUpRight,
+  Check,
+  Search,
+  RotateCcw,
+} from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { useTheme } from "@/components/providers/ThemeProvider";
@@ -9,6 +17,8 @@ import { useTheme } from "@/components/providers/ThemeProvider";
 interface BlogPost {
   id: string;
   category: string;
+  industry: string;
+  tags: string[];
   title: string;
   excerpt: string;
   date: string;
@@ -19,10 +29,33 @@ interface BlogPost {
   body: string[];
 }
 
+const INDUSTRIES = [
+  "All Industries",
+  "Enterprise",
+  "Identity & Onboarding",
+  "ZK & Middleware",
+  "Gaming & RNG",
+  "Infrastructure",
+  "Developer Tooling",
+] as const;
+
+const ALL_TAGS = [
+  "All Tags",
+  "Layer-1",
+  "SARAL",
+  "WASMify",
+  "FortunX",
+  "Validators",
+  "EVM",
+  "Ecosystem",
+] as const;
+
 const BLOG_POSTS: BlogPost[] = [
   {
     id: "scaling-enterprise-layer1",
     category: "Insight",
+    industry: "Enterprise",
+    tags: ["Layer-1", "EVM"],
     title: "Scaling Enterprise Layer-1 Throughput Without Compromise",
     excerpt:
       "MST Blockchain delivers deterministic 4,000+ TPS finality, near-zero gas fees, and full EVM compatibility for production-grade deployments.",
@@ -40,6 +73,8 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "saral-non-custodial-onboarding",
     category: "Insight",
+    industry: "Identity & Onboarding",
+    tags: ["SARAL", "Layer-1"],
     title: "SARAL Protocol: Seedless Onboarding with Mobile & SSO",
     excerpt:
       "Eliminating seed-phrase drop-off with non-custodial key infrastructure that lets users sign in via mobile numbers and social SSO.",
@@ -55,6 +90,8 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "wasmify-zk-web2-web3-bridge",
     category: "Insight",
+    industry: "ZK & Middleware",
+    tags: ["WASMify", "Layer-1"],
     title: "Bridging Web2 Logic and Web3 Finality with WASMify",
     excerpt:
       "Combining traditional off-chain system logic with zero-knowledge verification for transparent, deterministic operations.",
@@ -70,6 +107,8 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "fortunx-commit-reveal-randomness",
     category: "Insight",
+    industry: "Gaming & RNG",
+    tags: ["FortunX", "EVM"],
     title: "FortunX: Commit. Reveal. Trust. Verifiable Randomness",
     excerpt:
       "Generating tamper-resistant on-chain randomness for blockchain games, lotteries, and raffles using cryptographic commit-reveal.",
@@ -85,6 +124,8 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "validator-economics-and-staking",
     category: "Insight",
+    industry: "Infrastructure",
+    tags: ["Validators", "Layer-1"],
     title: "Validator Decentralization & High-Availability Nodes",
     excerpt:
       "Inside the validator architecture securing MST Mainnet across distributed infrastructure providers and enterprise operators.",
@@ -100,6 +141,8 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "token2049-and-global-summits",
     category: "Insight",
+    industry: "Enterprise",
+    tags: ["Ecosystem", "Layer-1"],
     title: "MST Global Builder Tour: From Pune to TOKEN2049",
     excerpt:
       "Highlights from developer workshops, CampusVerse fellowships, and enterprise Web3 roundtables across Asia.",
@@ -115,6 +158,8 @@ const BLOG_POSTS: BlogPost[] = [
   {
     id: "evm-tooling-and-developer-hub",
     category: "Insight",
+    industry: "Developer Tooling",
+    tags: ["EVM", "Ecosystem"],
     title: "Zero-Friction EVM Migration on MST Developer Hub",
     excerpt:
       "Deploy existing Hardhat, Foundry, and ethers.js workflows to MST Testnet and Mainnet in under five minutes.",
@@ -300,9 +345,44 @@ export default function BlogPage() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedIndustry, setSelectedIndustry] =
+    useState<(typeof INDUSTRIES)[number]>("All Industries");
+  const [selectedTag, setSelectedTag] =
+    useState<(typeof ALL_TAGS)[number]>("All Tags");
 
   const featuredPost = BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0];
-  const gridPosts = BLOG_POSTS.filter((p) => p.id !== featuredPost.id);
+  const baseGridPosts = BLOG_POSTS.filter((p) => p.id !== featuredPost.id);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedIndustry !== "All Industries" ||
+    selectedTag !== "All Tags";
+
+  const gridPosts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    const pool = hasActiveFilters ? BLOG_POSTS : baseGridPosts;
+    return pool.filter((post) => {
+      const matchesIndustry =
+        selectedIndustry === "All Industries" ||
+        post.industry === selectedIndustry;
+      const matchesTag =
+        selectedTag === "All Tags" || post.tags.includes(selectedTag);
+      const matchesQuery =
+        !query ||
+        post.title.toLowerCase().includes(query) ||
+        post.excerpt.toLowerCase().includes(query) ||
+        post.industry.toLowerCase().includes(query) ||
+        post.tags.some((t) => t.toLowerCase().includes(query));
+      return matchesIndustry && matchesTag && matchesQuery;
+    });
+  }, [searchQuery, selectedIndustry, selectedTag, hasActiveFilters, baseGridPosts]);
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setSelectedIndustry("All Industries");
+    setSelectedTag("All Tags");
+  };
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -463,10 +543,11 @@ export default function BlogPage() {
                     />
                     <button
                       type="submit"
+                      style={{ color: isLight ? "#FFFFFF" : "#111315" }}
                       className={`shrink-0 rounded-full px-5 py-2 text-[12.5px] font-semibold transition-colors cursor-pointer ${
                         isLight
-                          ? "bg-[#111315] text-[#FFFFFF] hover:bg-[#e22b35]"
-                          : "bg-[#FFFFFF] text-[#111315] hover:bg-[#e22b35] hover:text-[#FFFFFF]"
+                          ? "bg-[#111315] hover:bg-[#e22b35]"
+                          : "bg-[#FFFFFF] hover:bg-[#e22b35] hover:!text-white"
                       }`}
                     >
                       Subscribe
@@ -521,45 +602,245 @@ export default function BlogPage() {
           </div>
         </section>
 
-        {/* 4. 3x2 Article Cards Grid */}
+        {/* 4. Article Cards Grid (Left) + Sticky Filter Sidebar (Right) */}
         <section aria-label="All Blog Articles" className="relative z-10 w-full pb-24">
           <div className="editorial-container">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {gridPosts.map((post) => (
-                <article
-                  key={post.id}
-                  onClick={() => setSelectedPost(post)}
-                  className={`group flex flex-col rounded-[12px] overflow-hidden border cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
-                    isLight
-                      ? "bg-[#FFFFFF] border-black/10 shadow-[0_8px_24px_rgba(15,23,42,0.04)] hover:border-[#e22b35]/40"
-                      : "bg-[#12141A] border-white/10 hover:border-white/25"
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left: 2-Column Article Cards */}
+              <div className="lg:col-span-8 order-2 lg:order-1">
+                {gridPosts.length === 0 ? (
+                  <div
+                    className={`rounded-[14px] border p-12 text-center flex flex-col items-center gap-4 ${
+                      isLight
+                        ? "bg-[#FFFFFF] border-black/10"
+                        : "bg-[#12141A] border-white/10"
+                    }`}
+                  >
+                    <p className="text-[16px] font-semibold text-[#ffffff]">
+                      No articles match your current filter.
+                    </p>
+                    <p className="text-[13.5px] text-[#9AA3A6] max-w-[400px]">
+                      Try clearing your search query or resetting the industry
+                      and tag filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#e22b35] px-5 py-2 text-[13px] font-semibold text-[#FFFFFF] hover:bg-[#c81e2b] transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Reset all filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {gridPosts.map((post) => (
+                      <article
+                        key={post.id}
+                        onClick={() => setSelectedPost(post)}
+                        className={`group flex flex-col rounded-[12px] overflow-hidden border cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
+                          isLight
+                            ? "bg-[#FFFFFF] border-black/10 shadow-[0_8px_24px_rgba(15,23,42,0.04)] hover:border-[#e22b35]/40"
+                            : "bg-[#12141A] border-white/10 hover:border-white/25"
+                        }`}
+                      >
+                        {/* Top Geometric Artwork */}
+                        <div className="w-full aspect-[16/10] overflow-hidden">
+                          <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                            <EditorialArtwork variant={post.artVariant} />
+                          </div>
+                        </div>
+
+                        {/* Bottom Content */}
+                        <div className="p-5 sm:p-6 flex flex-col gap-2.5 flex-1">
+                          <div className="flex items-center gap-2 text-[11.5px] font-medium text-[#9AA3A6]">
+                            <span>{post.industry}</span>
+                            <span>•</span>
+                            <span>{post.date}</span>
+                          </div>
+
+                          <h3 className="text-[17px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#ffffff] group-hover:text-[#e22b35] transition-colors">
+                            {post.title}
+                          </h3>
+
+                          <p className="text-[12.5px] sm:text-[13px] leading-[1.55] text-[#9AA3A6]">
+                            {post.excerpt}
+                          </p>
+
+                          <div className="flex flex-wrap gap-1.5 pt-2 mt-auto">
+                            {post.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className={`rounded-[4px] px-2 py-0.5 text-[10.5px] font-medium ${
+                                  isLight
+                                    ? "bg-[#F3F4F6] text-[#4B5563]"
+                                    : "bg-white/[0.06] text-[#9AA3A6]"
+                                }`}
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Sticky Filter & Search Sidebar */}
+              <aside
+                aria-label="Filter articles"
+                className={`lg:col-span-4 order-1 lg:order-2 lg:sticky lg:top-28 rounded-[14px] border p-5 sm:p-6 flex flex-col gap-6 ${
+                  isLight
+                    ? "bg-[#FFFFFF] border-black/10 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+                    : "bg-[#12141A] border-white/10"
+                }`}
+              >
+                {/* Header + Reset */}
+                <div
+                  className={`flex items-center justify-between pb-4 border-b ${
+                    isLight ? "border-black/8" : "border-white/10"
                   }`}
                 >
-                  {/* Top Geometric Artwork */}
-                  <div className="w-full aspect-[16/10] overflow-hidden">
-                    <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
-                      <EditorialArtwork variant={post.artVariant} />
-                    </div>
-                  </div>
-
-                  {/* Bottom Content */}
-                  <div className="p-5 sm:p-6 flex flex-col gap-2.5 flex-1">
-                    <div className="flex items-center gap-2 text-[11.5px] font-medium text-[#9AA3A6]">
-                      <span>{post.category}</span>
-                      <span>•</span>
-                      <span>{post.date}</span>
-                    </div>
-
-                    <h3 className="text-[17px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#ffffff] group-hover:text-[#e22b35] transition-colors">
-                      {post.title}
-                    </h3>
-
-                    <p className="text-[12.5px] sm:text-[13px] leading-[1.55] text-[#9AA3A6]">
-                      {post.excerpt}
+                  <div>
+                    <h2 className="text-[15.5px] font-semibold text-[#ffffff]">
+                      Filter &amp; Search
+                    </h2>
+                    <p className="text-[12px] text-[#9AA3A6] mt-0.5">
+                      Showing {gridPosts.length}{" "}
+                      {gridPosts.length === 1 ? "article" : "articles"}
                     </p>
                   </div>
-                </article>
-              ))}
+
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    disabled={!hasActiveFilters}
+                    className={`inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                      hasActiveFilters
+                        ? "border-[#e22b35]/50 bg-[#e22b35]/10 text-[#e22b35] hover:bg-[#e22b35] hover:text-[#FFFFFF] cursor-pointer"
+                        : isLight
+                          ? "border-black/10 text-[#9AA3A6] opacity-55 cursor-not-allowed"
+                          : "border-white/10 text-[#6B7280] opacity-55 cursor-not-allowed"
+                    }`}
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Reset
+                  </button>
+                </div>
+
+                {/* Search Input */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="blog-search-input"
+                    className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA3A6]"
+                  >
+                    Search
+                  </label>
+                  <div
+                    className={`relative flex items-center rounded-[10px] border px-3.5 py-2.5 ${
+                      isLight
+                        ? "bg-[#F7F6F2] border-black/10 focus-within:border-[#e22b35]"
+                        : "bg-[#0B0D12] border-white/12 focus-within:border-[#e22b35]"
+                    }`}
+                  >
+                    <Search className="w-4 h-4 text-[#9AA3A6] shrink-0 mr-2.5" />
+                    <input
+                      id="blog-search-input"
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search by title or keyword..."
+                      className={`w-full bg-transparent text-[13px] outline-none ${
+                        isLight
+                          ? "text-[#111315] placeholder:text-[#6B7280]"
+                          : "text-[#F5F5F5] placeholder:text-[#6B7280]"
+                      }`}
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                        className="text-[#9AA3A6] hover:text-[#e22b35] ml-2 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Choose by Industry */}
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA3A6]">
+                    Choose by Industry
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {INDUSTRIES.map((industry) => {
+                      const active = selectedIndustry === industry;
+                      const count =
+                        industry === "All Industries"
+                          ? BLOG_POSTS.length
+                          : BLOG_POSTS.filter((p) => p.industry === industry)
+                              .length;
+                      return (
+                        <button
+                          key={industry}
+                          type="button"
+                          onClick={() => setSelectedIndustry(industry)}
+                          style={active ? { color: "#FFFFFF" } : undefined}
+                          className={`inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#e22b35] border-[#e22b35]"
+                              : isLight
+                                ? "bg-[#F7F6F2] border-black/10 text-[#4B5563] hover:border-black/25 hover:text-[#111315]"
+                                : "bg-[#0B0D12] border-white/10 text-[#9AA3A6] hover:border-white/25 hover:text-[#FFFFFF]"
+                          }`}
+                        >
+                          <span>{industry}</span>
+                          <span
+                            className={`text-[10.5px] font-semibold ${
+                              active ? "opacity-85" : "text-[#9AA3A6]"
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Tags */}
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA3A6]">
+                    Tags
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {ALL_TAGS.map((tag) => {
+                      const active = selectedTag === tag;
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setSelectedTag(tag)}
+                          style={active ? { color: "#FFFFFF" } : undefined}
+                          className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#e22b35] border-[#e22b35]"
+                              : isLight
+                                ? "bg-[#F7F6F2] border-black/10 text-[#4B5563] hover:border-black/25 hover:text-[#111315]"
+                                : "bg-[#0B0D12] border-white/10 text-[#9AA3A6] hover:border-white/25 hover:text-[#FFFFFF]"
+                          }`}
+                        >
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
