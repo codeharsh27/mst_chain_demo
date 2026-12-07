@@ -255,7 +255,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "Blog",
             description: "Engineering notes & ecosystem releases",
-            href: "/enterprise",
+            href: "/blog",
           },
           {
             label: "Press",

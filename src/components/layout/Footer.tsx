@@ -136,7 +136,7 @@ const FOOTER_COLUMNS = [
     heading: "About",
     links: [
       { label: "About MST", href: "/about" },
-      { label: "Blog", href: "/news" },
+      { label: "Blog", href: "/blog" },
       { label: "Press", href: "/news" },
       { label: "Contact", href: "/enterprise#contact" },
     ],
