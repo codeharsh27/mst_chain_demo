@@ -231,7 +231,7 @@ const NAV_SECTIONS: NavSection[] = [
       tag: "About MST",
       title: "Engineered by Masterstroke Technosoft in Pune.",
       image: "/images/section-enterprise.jpg",
-      href: "/enterprise#contact",
+      href: "/about",
     },
     columns: [
       {
@@ -240,7 +240,7 @@ const NAV_SECTIONS: NavSection[] = [
           {
             label: "About MST",
             description: "Engineered by Masterstroke Technosoft",
-            href: "/#architecture",
+            href: "/about",
           },
           {
             label: "Contact",
