@@ -147,18 +147,18 @@ const NAV_SECTIONS: NavSection[] = [
         items: [
           {
             label: "SARAL Protocol",
-            description: "Streamlined enterprise deployment workflow",
-            href: "/#architecture",
+            description: "Non-custodial key & SSO onboarding",
+            href: "/protocols/saral",
           },
           {
             label: "WASMify",
-            description: "WebAssembly runtime alongside EVM",
-            href: "/#architecture",
+            description: "ZK-powered Web2-to-Web3 bridge",
+            href: "/protocols/wasmify",
           },
           {
             label: "FortunX",
-            description: "Non-custodial atomic swap settlement",
-            href: "/enterprise",
+            description: "Commit-reveal decentralized randomness",
+            href: "/protocols/fortunx",
           },
         ],
       },

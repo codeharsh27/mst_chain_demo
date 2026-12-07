@@ -114,9 +114,9 @@ const FOOTER_COLUMNS = [
       { label: "Developer Hub", href: "/developerhub" },
       { label: "Validators", href: "/validators" },
       { label: "Documentation", href: "/developerhub" },
-      { label: "SARAL Protocol", href: "/developerhub" },
-      { label: "WASMify", href: "/developerhub" },
-      { label: "FortunX", href: "/developerhub" },
+      { label: "SARAL Protocol", href: "/protocols/saral" },
+      { label: "WASMify", href: "/protocols/wasmify" },
+      { label: "FortunX", href: "/protocols/fortunx" },
     ],
   },
   {
