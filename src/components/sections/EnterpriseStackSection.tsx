@@ -5,59 +5,84 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
-const ITEMS = [
+interface EnterpriseVideoItem {
+  num: string;
+  label: string;
+  headline: [string, string];
+  subheading: string;
+  description: string;
+  metrics: string[];
+  videoSrc: string;
+  href: string;
+  external: boolean;
+}
+
+const ITEMS: EnterpriseVideoItem[] = [
   {
     num: "01",
+    label: "Scale",
     headline: ["Fast, Built for", "Enterprise Scale"],
+    subheading:
+      "Sub-3-second finality with predictable micro-fees at global throughput.",
     description:
       "Three-second blocks and fees around 0.001 MSTC mean your transactions confirm quickly, and your cost per transaction stays predictable as volume grows.",
     metrics: ["3s Blocks", "~0.001 MSTC", "4,000+ TPS"],
-    image: "/images/assets/second_section_image/enterprise1.png",
-    imageCaption: "High-Throughput Settlement",
+    videoSrc: "/videos/enterprise-scale.mp4",
     href: "/developerhub",
     external: false,
   },
   {
     num: "02",
+    label: "EVM & WASMify",
     headline: ["Integrates With", "What You Run"],
+    subheading:
+      "Deploy existing Solidity toolchains alongside WASMify app logic.",
     description:
-      "MST is fully EVM-compatible, so your team can use Solidity, MetaMask, Remix, Hardhat, and Truffle as they areâ€”plus WASMify to anchor existing app logic.",
+      "MST is fully EVM-compatible, so your team can use Solidity, MetaMask, Remix, Hardhat, and Truffle as they are — plus WASMify to anchor existing app logic.",
     metrics: ["Solidity & EVM", "Hardhat / Remix", "WASMify"],
-    image: "/images/assets/second_section_image/integrate2.png",
-    imageCaption: "Drop-In EVM + WASMify",
+    videoSrc: "/videos/evm-coding.mp4",
     href: "/developerhub",
     external: false,
   },
   {
     num: "03",
+    label: "SARAL SDK",
     headline: ["Onboards Like", "Any Other App"],
+    subheading:
+      "Web2-simple mobile & social sign-in powered by the SARAL Protocol SDK.",
     description:
       "With the SARAL Protocol SDK, users join with a mobile number or a social login. No seed phrases or wallet setup, so adoption never stalls.",
     metrics: ["SARAL SDK", "Mobile & Social", "Zero Seed Phrase"],
-    image: "/images/assets/second_section_image/saral3.png",
-    imageCaption: "Frictionless Onboarding",
+    videoSrc: "/videos/saral-onboarding.mp4",
     href: "/#architecture",
     external: false,
   },
   {
     num: "04",
+    label: "PoSA Audit",
     headline: ["Trust You", "Can Verify"],
+    subheading:
+      "Energy-efficient Proof of Staked Authority with real-time public auditability.",
     description:
       "Proof of Staked Authority gives fast finality and validator-secured consensus with low energy use. Every result is transparent and tamper-proof.",
     metrics: ["PoSA Consensus", "Low Energy", "MST Scan Audit"],
-    image: "/images/assets/second_section_image/trust4.png",
-    imageCaption: "Publicly Auditable Consensus",
+    videoSrc: "/videos/posa-network.mp4",
     href: "https://mstscan.com",
     external: true,
   },
 ];
 
+const CLIP_DURATION_SEC = 11;
+
 export function EnterpriseStackSection() {
   const { isLight } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [curtainOpacity, setCurtainOpacity] = useState(0);
 
+  // Scroll-driven slide and progress tracking
   useEffect(() => {
     const onScroll = () => {
       const sy = window.scrollY || 0;
@@ -71,6 +96,8 @@ export function EnterpriseStackSection() {
 
       const scrolled = Math.min(Math.max(-rect.top, 0), totalScrollable);
       const progress = scrolled / totalScrollable;
+      setScrollProgress(progress);
+
       const nextIndex = Math.min(
         ITEMS.length - 1,
         Math.floor(progress * ITEMS.length)
@@ -83,10 +110,34 @@ export function EnterpriseStackSection() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const jumpTo = (idx: number) => {
+  // Play only the active video (resetting to 0s on enter) and pause inactive ones
+  useEffect(() => {
+    videoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (idx === activeIndex) {
+        video.currentTime = 0;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeIndex]);
+
+  const jumpTo = (
+    idx: number,
+    e?: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    // Prevent sticky focus ring/label after clicking a nav button
+    e?.currentTarget.blur();
     setActiveIndex(idx);
     const el = sectionRef.current;
-    if (!el || window.innerWidth < 1024) return;
+    if (!el || window.innerWidth < 1024) {
+      setScrollProgress(idx / (ITEMS.length - 1));
+      return;
+    }
     const totalScrollable = el.offsetHeight - window.innerHeight;
     if (totalScrollable <= 0) return;
     const targetTop =
@@ -94,342 +145,269 @@ export function EnterpriseStackSection() {
     window.scrollTo({ top: targetTop, behavior: "smooth" });
   };
 
-  const dialStepDeg = 24;
-
   return (
     <section
       ref={sectionRef}
       aria-label="Built for Enterprise"
-      className="relative z-20 w-full bg-[#000000] lg:h-[320vh]"
+      className="theme-keep-dark relative z-20 w-full bg-[#050507] lg:h-[380vh]"
     >
-      {/* Feathered Top Curtain Edge (opacity 0 at y=0 so Hero marquee stays 100% bright, ramps to 1 on scroll) */}
+      {/* Feathered Top Curtain Edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-44 h-44 z-10 transition-opacity duration-150"
+        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-44 h-44 z-20 transition-opacity duration-150"
         style={{
           opacity: curtainOpacity,
           background: isLight
-            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
-            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
-        }}
-      />
-      {/* Top-Left Continuous Glow Receiving from Hero */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
-        style={{
-          background: isLight
-            ? "radial-gradient(ellipse 820px 520px at 0% 0%, rgba(226, 43, 53, 0.08) 0%, rgba(226, 43, 53, 0.03) 38%, transparent 75%)"
-            : "radial-gradient(ellipse 820px 520px at 0% 0%, rgba(226, 43, 53, 0.28) 0%, rgba(120, 16, 28, 0.16) 38%, transparent 75%)",
+            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #050507 100%)"
+            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #050507 100%)",
         }}
       />
 
-      {/* Sticky Full-Screen Stage */}
-      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center gap-6 lg:gap-8 overflow-hidden py-16 lg:py-0">
-        {/* Background Layer 1: Deep Dark Charcoal (or Warm Alabaster in Day Mode) + Lower-Right Brand Red Glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: isLight
-              ? "radial-gradient(ellipse 68% 72% at 86% 74%, rgba(226, 43, 53, 0.14) 0%, rgba(226, 43, 53, 0.05) 45%, transparent 78%), linear-gradient(180deg, #F7F6F2 0%, #F5F2EC 50%, #F7F6F2 100%)"
-              : "radial-gradient(ellipse 68% 72% at 86% 74%, rgba(226, 43, 53, 0.56) 0%, rgba(155, 20, 28, 0.34) 42%, rgba(55, 8, 12, 0.18) 72%, transparent 100%), linear-gradient(180deg, #000000 0%, #0C0506 48%, #080304 85%, #000000 100%)",
-          }}
-        />
+      {/* Sticky Full-Screen Video Stage */}
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full relative overflow-hidden flex flex-col justify-between pt-20 pb-10 sm:pt-22 sm:pb-12 lg:pt-[88px] lg:pb-10 min-h-[640px]">
+        {/* FULL-BLEED TOPIC-MATCHED 11s VIDEO LAYERS */}
+        <div aria-hidden="true" className="absolute inset-0 z-0 bg-[#050507]">
+          {ITEMS.map((item, idx) => {
+            const isActive = idx === activeIndex;
+            const isNext = idx === activeIndex + 1;
 
-        {/* Background Layer 2: Top-Right Corner Square Grid with Subtle Scroll Parallax */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 w-[460px] h-[380px] opacity-[0.55] transition-transform duration-700 ease-out"
-          style={{
-            transform: `translateY(${activeIndex * -8}px)`,
-            backgroundImage:
-              "linear-gradient(to right, rgba(226, 43, 53, 0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 43, 53, 0.5) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-            maskImage:
-              "radial-gradient(ellipse 85% 85% at 100% 0%, black 15%, transparent 75%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 85% 85% at 100% 0%, black 15%, transparent 75%)",
-          }}
-        />
+            return (
+              <div
+                key={item.num}
+                className={`absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? "opacity-100 scale-100 z-[1]"
+                    : "opacity-0 scale-[1.04] z-0 pointer-events-none"
+                }`}
+              >
+                <video
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  src={item.videoSrc}
+                  autoPlay={isActive}
+                  muted
+                  loop
+                  playsInline
+                  preload={isActive || isNext ? "auto" : "metadata"}
+                  onTimeUpdate={(e) => {
+                    const v = e.currentTarget;
+                    if (v.currentTime >= CLIP_DURATION_SEC) {
+                      v.currentTime = 0;
+                    }
+                  }}
+                  className="w-full h-full object-cover opacity-90 contrast-[1.04] saturate-100"
+                />
+              </div>
+            );
+          })}
 
-        {/* Background Layer 3: Bottom-Left Corner Square Grid with Subtle Scroll Parallax */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 bottom-0 w-[460px] h-[380px] opacity-[0.55] transition-transform duration-700 ease-out"
-          style={{
-            transform: `translateY(${activeIndex * 8}px)`,
-            backgroundImage:
-              "linear-gradient(to right, rgba(226, 43, 53, 0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 43, 53, 0.5) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-            maskImage:
-              "radial-gradient(ellipse 85% 85% at 0% 100%, black 15%, transparent 75%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 85% 85% at 0% 100%, black 15%, transparent 75%)",
-          }}
-        />
+          {/* Subtle Brand Crimson Ambient Glow Behind Left Column */}
+          <div
+            className="pointer-events-none absolute inset-0 z-[2]"
+            style={{
+              background:
+                "radial-gradient(ellipse 55% 65% at 18% 60%, rgba(226, 43, 53, 0.12) 0%, transparent 70%)",
+            }}
+          />
 
-        {/* Background Layer 4: Unified Film-Grain Texture */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay bg-film-grain"
-        />
+          {/* Desktop Asymmetric Left-Focused Scrim: Crisp Text Left, Bright Clear Video Center/Right */}
+          <div
+            className="pointer-events-none hidden lg:block absolute inset-0 z-[2]"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(5,5,7,0.86) 0%, rgba(5,5,7,0.50) 38%, rgba(5,5,7,0.08) 68%, rgba(5,5,7,0.12) 100%)",
+            }}
+          />
 
-        {/* Section Title */}
-        <div className="relative z-10 editorial-container text-center">
-          <h2 className="text-[24px] sm:text-[32px] lg:text-[38px] font-black uppercase leading-[1.12] tracking-[-0.025em] text-[#ffffff]">
+          {/* Mobile/Tablet Vertical Contrast Scrim */}
+          <div
+            className="pointer-events-none lg:hidden absolute inset-0 z-[2]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(5,5,7,0.55) 0%, rgba(5,5,7,0.45) 45%, rgba(5,5,7,0.82) 100%)",
+            }}
+          />
+
+          {/* Top & Bottom Edge Integration Fades */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 z-[2] bg-gradient-to-b from-[#050507]/85 to-transparent" />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-[2]"
+            style={{
+              background: isLight
+                ? "linear-gradient(180deg, rgba(5,5,7,0) 0%, rgba(5,5,7,0.9) 100%)"
+                : "linear-gradient(180deg, rgba(5,5,7,0) 0%, #050507 100%)",
+            }}
+          />
+        </div>
+
+        {/* TOP BAR: Clean Section Title */}
+        <div className="relative z-10 editorial-container w-full text-center">
+          <h2 className="text-[22px] sm:text-[30px] lg:text-[36px] font-black uppercase leading-[1.12] tracking-[-0.025em] text-[#ffffff] drop-shadow-[0_2px_18px_rgba(0,0,0,0.75)]">
             Built for the way enterprises{" "}
             <span className="text-[#e22b35]">actually work</span>
           </h2>
         </div>
 
-        {/* Top Seamless Fade */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-32 z-[1]"
-          style={{
-            background: isLight
-              ? "linear-gradient(180deg, #F7F6F2 0%, rgba(247, 246, 242, 0) 100%)"
-              : "linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 100%)",
-          }}
-        />
-
-        {/* Bottom Seamless Fade */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 z-[1]"
-          style={{
-            background: isLight
-              ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
-              : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
-          }}
-        />
-
-        <div className="relative z-10 w-full flex items-center justify-between gap-8 pr-6 sm:pr-10 lg:pr-12">
-          {/* Left: Smoothly Rotating Circular Dial (01 -> 02 -> 03 -> 04) */}
-          <div className="hidden lg:flex items-center relative w-[220px] xl:w-[260px] h-[560px] shrink-0">
+        {/* MAIN STAGE: Seamless Feathered Aura Behind Text + Editorial Right Rail */}
+        <div className="relative z-10 editorial-container w-full my-auto flex items-center justify-between gap-8">
+          <div className="relative w-full max-w-[590px] min-h-[295px] sm:min-h-[320px]">
+            {/* Seamless Borderless Feathered Aura (No Box Edges) */}
             <div
-              className="absolute right-8 top-1/2 w-[520px] h-[520px] rounded-full border border-white/15 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-16 sm:-inset-24 z-0 backdrop-blur-[8px]"
               style={{
-                transform: `translateY(-50%) rotate(${-activeIndex * dialStepDeg}deg)`,
+                background:
+                  "radial-gradient(ellipse 68% 62% at 45% 50%, rgba(5, 5, 7, 0.76) 0%, rgba(5, 5, 7, 0.44) 45%, rgba(5, 5, 7, 0) 78%)",
+                maskImage:
+                  "radial-gradient(ellipse 66% 60% at 45% 50%, black 22%, transparent 76%)",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 66% 60% at 45% 50%, black 22%, transparent 76%)",
               }}
-            >
-              {ITEMS.map((item, idx) => {
-                const angle = idx * dialStepDeg;
-                const isActive = idx === activeIndex;
+            />
 
-                return (
-                  <button
-                    key={item.num}
-                    type="button"
-                    onClick={() => jumpTo(idx)}
-                    aria-label={`Select step ${item.num}`}
-                    className="absolute left-1/2 top-1/2 -translate-y-1/2 origin-left cursor-pointer flex items-center"
-                    style={{
-                      transform: `translateY(-50%) rotate(${angle}deg)`,
-                      width: "340px",
-                    }}
-                  >
-                    <div className="ml-[256px] flex items-center gap-3">
+            {ITEMS.map((item, idx) => {
+              const isActive = idx === activeIndex;
+              const isPast = idx < activeIndex;
+
+              return (
+                <div
+                  key={item.num}
+                  aria-hidden={!isActive}
+                  className={`z-10 inset-0 flex flex-col justify-center gap-3.5 sm:gap-4 ${
+                    idx === 0 ? "relative" : "absolute"
+                  } ${
+                    isActive
+                      ? "opacity-100 translate-y-0 transition-all duration-500 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-auto"
+                      : isPast
+                        ? "opacity-0 -translate-y-5 transition-all duration-300 ease-out pointer-events-none"
+                        : "opacity-0 translate-y-5 transition-all duration-300 ease-out pointer-events-none"
+                  }`}
+                >
+                  {/* Video-Specific Headline */}
+                  <h3 className="text-[34px] sm:text-[48px] lg:text-[56px] font-black leading-[1.03] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                    <span className="block">{item.headline[0]}</span>
+                    <span className="block text-[#e22b35]">
+                      {item.headline[1]}
+                    </span>
+                  </h3>
+
+                  {/* Video-Specific Subheading */}
+                  <p className="text-[16px] sm:text-[19px] font-semibold leading-[1.42] text-[#ffffff]/95 max-w-[520px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+                    {item.subheading}
+                  </p>
+
+                  {/* Supporting Copy */}
+                  <p className="text-[14px] sm:text-[15.5px] leading-[1.65] text-[#e5e7eb]/80 max-w-[495px]">
+                    {item.description}
+                  </p>
+
+                  {/* Glassmorphic Stat Chips */}
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
+                    {item.metrics.map((metric) => (
                       <span
-                        className={`w-2 h-2 rounded-full transition-all duration-500 ${
-                          isActive
-                            ? "bg-[#e22b35] scale-100 opacity-100"
-                            : "bg-[#374151] scale-75 opacity-0"
-                        }`}
-                      />
-                      <span
-                        className={`tracking-tight transition-all duration-500 ${
-                          isActive
-                            ? "text-[44px] xl:text-[52px] font-black text-[#ffffff] leading-none"
-                            : "text-[18px] xl:text-[20px] font-light text-[#64748B] hover:text-[#cbd5e1] leading-none"
-                        }`}
+                        key={metric}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.07] border border-white/12 backdrop-blur-md text-[12.5px] sm:text-[13.5px] font-semibold tracking-tight text-[#ffffff] whitespace-nowrap"
                       >
-                        {item.num}
+                        <span
+                          aria-hidden="true"
+                          className="w-1.5 h-1.5 rounded-full bg-[#e22b35]"
+                        />
+                        {metric}
                       </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                    ))}
+                  </div>
+
+                  {/* Primary CTA */}
+                  <div className="pt-1.5">
+                    {item.external ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/15 hover:bg-[#e22b35] border border-white/25 hover:border-[#e22b35] backdrop-blur-md text-[13.5px] font-semibold text-[#ffffff] transition-all duration-300"
+                      >
+                        <span>Learn more</span>
+                        <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/15 hover:bg-[#e22b35] border border-white/25 hover:border-[#e22b35] backdrop-blur-md text-[13.5px] font-semibold text-[#ffffff] transition-all duration-300"
+                      >
+                        <span>Learn more</span>
+                        <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Center: Clean Discrete Step Crossfade (Zero Ghost Text Overlap) */}
-          <div className="flex-1 px-6 sm:px-10 lg:px-4 max-w-[580px]">
-            {/* Mobile Step Switcher */}
-            <div className="flex lg:hidden items-center gap-3 mb-6">
-              {ITEMS.map((item, idx) => (
+          {/* Minimal Right-Side Editorial Navigation Rail */}
+          <nav
+            aria-label="Enterprise highlights navigation"
+            className="hidden lg:flex flex-col items-end gap-3.5 z-10"
+          >
+            {ITEMS.map((item, idx) => {
+              const isActive = idx === activeIndex;
+              return (
                 <button
                   key={item.num}
                   type="button"
-                  onClick={() => jumpTo(idx)}
-                  className={`px-3 py-1 text-[12px] font-mono border rounded-full cursor-pointer ${
-                    idx === activeIndex
-                      ? "border-[#e22b35] text-[#ffffff] bg-[#e22b35]/20"
-                      : "border-[#374151] text-[#9AA3A6]"
-                  }`}
+                  onClick={(e) => jumpTo(idx, e)}
+                  aria-label={`Jump to ${item.num} ${item.label}`}
+                  aria-current={isActive ? "step" : undefined}
+                  className="group flex items-center gap-3 py-1 cursor-pointer focus:outline-none"
                 >
-                  {item.num}
+                  <span
+                    className={`text-[11px] font-mono uppercase tracking-wider transition-all duration-300 ${
+                      isActive
+                        ? "opacity-100 text-[#ffffff] translate-x-0"
+                        : "opacity-0 group-hover:opacity-80 text-[#e5e7eb] translate-x-1 group-hover:translate-x-0"
+                    }`}
+                  >
+                    <span className="text-[#e22b35] mr-1.5">{item.num}</span>
+                    {item.label}
+                  </span>
+                  <span
+                    className={`block rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "w-[3px] h-8 bg-[#e22b35]"
+                        : "w-[3px] h-2.5 bg-white/30 group-hover:bg-white/70"
+                    }`}
+                  />
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </nav>
+        </div>
 
-            <div className="relative min-h-[340px] sm:min-h-[360px]">
-              {ITEMS.map((item, idx) => {
-                const isActive = idx === activeIndex;
-                const isPast = idx < activeIndex;
-
-                return (
-                  <div
-                    key={item.num}
-                    aria-hidden={!isActive}
-                    className={`inset-0 flex flex-col justify-center gap-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      idx === 0 ? "relative" : "absolute"
-                    } ${
-                      isActive
-                        ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                        : isPast
-                          ? "opacity-0 -translate-y-6 scale-[0.98] pointer-events-none"
-                          : "opacity-0 translate-y-6 scale-[0.98] pointer-events-none"
-                    }`}
-                  >
-                    <h2 className="text-[36px] sm:text-[46px] lg:text-[54px] font-black leading-[1.06] tracking-[-0.025em] text-[#ffffff]">
-                      <span className="block">{item.headline[0]}</span>
-                      <span className="block text-[#e22b35]">
-                        {item.headline[1]}
-                      </span>
-                    </h2>
-
-                    <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#c6cccd] max-w-[460px]">
-                      {item.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-2 pt-2 border-t border-white/15">
-                      {item.metrics.map((metric, i) => (
-                        <React.Fragment key={metric}>
-                          <span className="text-[13.5px] sm:text-[15px] font-bold tracking-tight text-[#ffffff] whitespace-nowrap">
-                            {metric}
-                          </span>
-                          {i < item.metrics.length - 1 && (
-                            <span
-                              aria-hidden="true"
-                              className="text-[#64748B] font-light"
-                            >
-                              /
-                            </span>
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </div>
-
-                    <div className="pt-1">
-                      {item.external ? (
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] hover:text-[#ffffff] transition-colors"
-                        >
-                          <span>Learn more</span>
-                          <ArrowRight className="w-4 h-4 text-[#E5E7EB]" />
-                        </a>
-                      ) : (
-                        <Link
-                          href={item.href}
-                          className="inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] hover:text-[#ffffff] transition-colors"
-                        >
-                          <span>Learn more</span>
-                          <ArrowRight className="w-4 h-4 text-[#E5E7EB]" />
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right: Smooth Cross-Dissolve Photo Frame with Aesthetic Line Pattern Behind */}
-          <div className="hidden lg:block relative w-[320px] xl:w-[380px] shrink-0">
-            {/* Aesthetic Diagonal Line Pattern + Framing Ticks Behind Image */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none select-none absolute -inset-12 z-0"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(135deg, rgba(226, 43, 53, 0.24) 0px, rgba(226, 43, 53, 0.24) 1px, transparent 1px, transparent 14px)",
-                maskImage:
-                  "radial-gradient(ellipse 78% 78% at 50% 50%, black 28%, transparent 78%)",
-                WebkitMaskImage:
-                  "radial-gradient(ellipse 78% 78% at 50% 50%, black 28%, transparent 78%)",
-              }}
+        {/* Mobile Dot Switcher */}
+        <div className="relative z-10 flex lg:hidden items-center justify-center gap-2.5 pt-4">
+          {ITEMS.map((item, idx) => (
+            <button
+              key={item.num}
+              type="button"
+              onClick={(e) => jumpTo(idx, e)}
+              aria-label={`Select slide ${item.num}`}
+              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                idx === activeIndex ? "w-7 bg-[#e22b35]" : "w-2 bg-white/35"
+              }`}
             />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-3 -left-3 w-6 h-6 border-t border-l border-[#e22b35]/60 z-0"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-3 -right-3 w-6 h-6 border-b border-r border-[#e22b35]/60 z-0"
-            />
+          ))}
+        </div>
 
-            <div
-              className="relative z-10 h-[480px] xl:h-[530px] w-full rounded-tl-[18px] rounded-tr-[18px] rounded-bl-[18px] overflow-hidden bg-[#14171C]/65 backdrop-blur-xl border border-white/20"
-              style={{
-                clipPath:
-                  "polygon(0 0, 100% 0, 100% calc(100% - 48px), calc(100% - 48px) 100%, 0 100%)",
-              }}
-            >
-              {ITEMS.map((item, idx) => {
-                const isActive = idx === activeIndex;
-
-                return (
-                  <div
-                    key={item.num}
-                    className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isActive
-                        ? "opacity-100 scale-100"
-                        : "opacity-0 scale-105 pointer-events-none"
-                    }`}
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.imageCaption}
-                      className="w-full h-full object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#090A10]/90 via-transparent to-[#090A10]/20"
-                    />
-                    <div className="theme-keep-dark absolute bottom-5 left-5 right-14 flex items-center justify-between">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#c6cccd]">
-                        {item.imageCaption}
-                      </span>
-                      <span className="text-[11px] font-mono text-[#e22b35]">
-                        {item.num}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Crisp Diagonal Accent Line Along the Cut Bottom-Right Corner */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 56 56"
-                className="pointer-events-none absolute bottom-0 right-0 w-14 h-14 z-20"
-              >
-                <line
-                  x1="6"
-                  y1="56"
-                  x2="56"
-                  y2="6"
-                  stroke="rgba(226, 43, 53, 0.7)"
-                  strokeWidth="2"
-                />
-              </svg>
-            </div>
-          </div>
+        {/* Razor-Thin Bottom Scroll Progress Hairline */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-x-0 bottom-0 h-[2px] bg-white/10 z-20"
+        >
+          <div
+            className="h-full bg-[#e22b35] transition-all duration-150 ease-out"
+            style={{ width: `${Math.max(4, scrollProgress * 100)}%` }}
+          />
         </div>
       </div>
     </section>

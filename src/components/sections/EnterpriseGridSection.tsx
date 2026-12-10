@@ -1,367 +1,253 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Newspaper,
-  Cpu,
-  Smartphone,
-  ShieldCheck,
-  Coins,
-  Calendar,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BrandButton } from "@/components/ui/Button";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
 const CARDS = [
   {
-    title: "Mainnet Scales Past 4,000+ TPS",
-    overlayTitle: "Scaling PoSA\nPast 4,000+ TPS",
+    category: "News",
+    title: "Scaling PoSA Past 4,000+ TPS",
     description:
-      "News · Parlia consensus optimizations deliver three-second block finality and ~0.001 MSTC predictable fees for production enterprise rails.",
-    image: "/images/section-developers.jpg",
-    icon: Newspaper,
+      "Parlia consensus optimizations deliver three-second block finality and ~0.001 MSTC predictable fees for production enterprise rails.",
+    image: "/images/section-enterprise.jpg",
+    cta: "Read News",
     href: "/enterprise",
   },
   {
-    title: "Inside WASMify: EVM + WebAssembly",
-    overlayTitle: "Run Existing\nLogic On-Chain",
+    category: "Engineering Blog",
+    title: "Run Existing Logic On-Chain",
     description:
-      "Engineering Blog · How teams anchor off-chain business computation onto MST Chain using Hardhat, Remix, MetaMask, and Truffle.",
+      "How teams anchor off-chain business computation onto MST Chain using Hardhat, Remix, MetaMask, and Truffle.",
     image: "/images/section-developers.jpg",
-    icon: Cpu,
+    cta: "Read Engineering",
     href: "/developerhub",
   },
   {
-    title: "SARAL SDK: Zero-Seed Onboarding",
-    overlayTitle: "Mobile & Social\n1-Tap Onboarding",
+    category: "Product Blog",
+    title: "Mobile & Social 1-Tap Onboarding",
     description:
-      "Product Blog · Why mobile-number and social login onboarding removes wallet friction and unlocks mainstream consumer adoption.",
-    image: "/images/section-developers.jpg",
-    icon: Smartphone,
+      "Why mobile-number and social login onboarding removes wallet friction and unlocks mainstream consumer adoption.",
+    image: "/images/blog-saral.jpg",
+    cta: "Explore SARAL",
     href: "/developerhub",
   },
   {
-    title: "MST Validator Fellowship Program",
-    overlayTitle: "Fractional\nValidator Economy",
+    category: "Community",
+    title: "Fractional Validator Economy",
     description:
-      "Community · Participate in transparent on-chain fractional node ownership and earn daily validation rewards without server overhead.",
-    image: "/images/section-developers.jpg",
-    icon: ShieldCheck,
+      "Participate in transparent on-chain fractional node ownership and earn daily validation rewards without server overhead.",
+    image: "/images/section-validators.jpg",
+    cta: "Explore Validators",
     href: "/validators",
   },
   {
-    title: "Builder Grants & Ecosystem Fund",
-    overlayTitle: "Ship on MST\nWith Ecosystem Grants",
+    category: "Grants",
+    title: "Ship on MST With Ecosystem Grants",
     description:
-      "Community · Access technical mentorship and ecosystem grants for teams shipping RWA, payments, digital identity, and AI applications.",
-    image: "/images/section-developers.jpg",
-    icon: Coins,
-    href: "/developerhub",
+      "Access technical mentorship and ecosystem grants for teams shipping RWA, payments, digital identity, and AI applications.",
+    image: "/images/grant-scale.jpg",
+    cta: "Explore Grants",
+    href: "/grants",
   },
   {
-    title: "Global Events & Ambassador Hubs",
-    overlayTitle: "Meet MST\nBuilders Worldwide",
+    category: "Events",
+    title: "Meet MST Builders Worldwide",
     description:
-      "Community · Join MST Chain builder summits, regional hackathons, and ambassador chapters across developer campuses.",
-    image: "/images/section-developers.jpg",
-    icon: Calendar,
+      "Join MST Chain builder summits, regional hackathons, and ambassador chapters across developer campuses.",
+    image: "/images/event-ignite.jpg",
+    cta: "Explore Events",
     href: "/validators",
   },
 ];
 
 export function EnterpriseGridSection() {
   const { isLight } = useTheme();
-  const sectionRef = useRef<HTMLElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [maxTranslate, setMaxTranslate] = useState(900);
+  const [startIndex, setStartIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(4);
 
   useEffect(() => {
-    const updateBounds = () => {
-      const vp = viewportRef.current;
-      const tr = trackRef.current;
-      if (!vp || !tr) return;
-      setMaxTranslate(Math.max(0, tr.scrollWidth - vp.clientWidth));
+    const updateVisible = () => {
+      const next =
+        window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 2 : 1;
+      setVisibleCount(next);
+      setStartIndex((prev) => Math.min(prev, Math.max(0, CARDS.length - next)));
     };
-    updateBounds();
-    window.addEventListener("resize", updateBounds);
-    return () => window.removeEventListener("resize", updateBounds);
+    updateVisible();
+    window.addEventListener("resize", updateVisible);
+    return () => window.removeEventListener("resize", updateVisible);
   }, []);
 
-  const translateX = Math.min(activeIndex * 290, maxTranslate);
+  const maxStart = Math.max(0, CARDS.length - visibleCount);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const el = sectionRef.current;
-      if (!el || window.innerWidth < 1024) return;
-      const rect = el.getBoundingClientRect();
-      const totalScrollable = el.offsetHeight - window.innerHeight;
-      if (totalScrollable <= 0) return;
+  const handlePrev = () => {
+    setStartIndex((prev) => Math.max(0, prev - 1));
+  };
 
-      const scrolled = Math.min(Math.max(-rect.top, 0), totalScrollable);
-      const progress = scrolled / totalScrollable;
-      const nextIndex = Math.min(
-        CARDS.length - 1,
-        Math.floor(progress * CARDS.length)
-      );
-      setActiveIndex(nextIndex);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const selectCard = (idx: number) => {
-    const clamped = Math.max(0, Math.min(CARDS.length - 1, idx));
-    setActiveIndex(clamped);
-
-    const el = sectionRef.current;
-    if (!el || window.innerWidth < 1024) return;
-    const totalScrollable = el.offsetHeight - window.innerHeight;
-    if (totalScrollable <= 0) return;
-    const targetTop =
-      el.offsetTop + (clamped / CARDS.length) * totalScrollable + 24;
-    window.scrollTo({ top: targetTop, behavior: "smooth" });
+  const handleNext = () => {
+    setStartIndex((prev) => Math.min(maxStart, prev + 1));
   };
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Blog and Community"
-      className="relative z-40 w-full bg-[#000000] lg:h-[260vh]"
+      className="relative z-40 w-full py-20 sm:py-24 lg:py-28 overflow-hidden"
+      style={{
+        background: isLight
+          ? "linear-gradient(180deg, #F7F6F2 0%, #FFFFFF 50%, #F7F6F2 100%)"
+          : "radial-gradient(ellipse 75% 60% at 50% 45%, rgba(30, 41, 59, 0.42) 0%, rgba(10, 12, 18, 0.85) 55%, #000000 100%)",
+      }}
     >
-      {/* Feathered Top Curtain Edge */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute inset-x-0 -top-24 h-24 z-10"
-        style={{
-          background: isLight
-            ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
-            : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
-        }}
-      />
-      {/* Sticky Full-Screen Desktop Stage */}
-      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center py-20 lg:py-12 overflow-hidden">
-        {/* Ambient Wash Behind Glass Cards */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: isLight
-              ? "radial-gradient(ellipse 75% 60% at 58% 55%, rgba(226, 43, 53, 0.06) 0%, rgba(15, 23, 42, 0.03) 50%, transparent 82%)"
-              : "radial-gradient(ellipse 75% 60% at 58% 55%, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.45) 50%, transparent 82%)",
-          }}
-        />
-
-        {/* Subtle Horizontal Perspective Scan-Lines */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-scanlines"
-          style={{
-            maskImage:
-              "radial-gradient(ellipse 85% 75% at 50% 50%, black 20%, transparent 80%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 85% 75% at 50% 50%, black 20%, transparent 80%)",
-          }}
-        />
-
-        {/* Film-Grain Texture */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay bg-film-grain"
-        />
-
-        {/* Subtle Top-Right Dotted Sphere Watermark */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 240 240"
-          className="pointer-events-none select-none hidden lg:block absolute -top-8 right-24 w-[280px] h-[280px] opacity-[0.28]"
-        >
-          {Array.from({ length: 12 }).map((_, ring) => (
-            <circle
-              key={ring}
-              cx="120"
-              cy="120"
-              r={18 + ring * 9}
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="1"
-              strokeDasharray="2 6"
-            />
-          ))}
-        </svg>
-
-        <div className="relative z-10 editorial-container flex flex-col gap-10">
-          {/* Top Header Row: "Blog & Community" Left | "View All" BrandButton Right */}
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <h2 className="text-[32px] sm:text-[42px] lg:text-[48px] font-black uppercase leading-[1.06] tracking-[-0.025em] text-[#ffffff]">
+      <div className="relative z-10 editorial-container flex flex-col gap-10">
+        {/* Top Header Row */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <h2
+              className={`text-[32px] sm:text-[42px] lg:text-[48px] font-black uppercase leading-[1.06] tracking-[-0.025em] ${
+                isLight ? "text-[#111318]" : "text-[#ffffff]"
+              }`}
+            >
               Blog &amp; <span className="text-[#e22b35]">Community</span>
             </h2>
+            <p
+              className={`mt-2.5 text-[14px] sm:text-[15px] leading-[1.6] max-w-[460px] ${
+                isLight ? "text-[#4B5563]" : "text-[#9AA3A6]"
+              }`}
+            >
+              News, Technical Deep-Dives, Grants, And Community Updates From MST
+              Chain.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 self-start sm:self-auto">
+            {/* Left & Right Swipe Buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={startIndex === 0}
+                aria-label="Previous cards"
+                className={`w-10 h-10 rounded-full border disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer ${
+                  isLight
+                    ? "border-black/15 bg-white text-[#111318] hover:border-[#e22b35] hover:bg-[#e22b35] hover:text-white"
+                    : "border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff]"
+                }`}
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={startIndex >= maxStart}
+                aria-label="Next cards"
+                className={`w-10 h-10 rounded-full border disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer ${
+                  isLight
+                    ? "border-black/15 bg-white text-[#111318] hover:border-[#e22b35] hover:bg-[#e22b35] hover:text-white"
+                    : "border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff]"
+                }`}
+              >
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
 
             <BrandButton href="/enterprise" tone="light" size="compact">
               View All
             </BrandButton>
           </div>
-
-          {/* Main Split: Left Sidebar Description + Right Horizontal Card Track */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-            {/* Left Sidebar: Description Moved to Top */}
-            <div className="lg:col-span-3 flex flex-col justify-start py-1">
-              <p className="text-[13px] leading-[1.6] text-[#9AA3A6] max-w-[220px]">
-                News, Technical Deep-Dives, Grants, And Community Updates From
-                MST Chain.
-              </p>
-            </div>
-
-            {/* Right Horizontal Sliding Card Track */}
-            <div
-              ref={viewportRef}
-              className="lg:col-span-9 flex flex-col gap-5 overflow-hidden"
-            >
-              {/* Top-Right Card Navigation Arrows */}
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => selectCard(activeIndex - 1)}
-                  disabled={activeIndex === 0}
-                  aria-label="Previous card"
-                  className={`w-9 h-9 rounded-[9px] border disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer ${
-                    isLight
-                      ? "border-black/15 bg-white text-[#111318] hover:border-[#e22b35] hover:bg-[#e22b35] hover:text-white"
-                      : "border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff]"
-                  }`}
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectCard(activeIndex + 1)}
-                  disabled={activeIndex === CARDS.length - 1}
-                  aria-label="Next card"
-                  className={`w-9 h-9 rounded-[9px] border disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer ${
-                    isLight
-                      ? "border-black/15 bg-white text-[#111318] hover:border-[#e22b35] hover:bg-[#e22b35] hover:text-white"
-                      : "border-white/15 bg-[#141518] hover:border-[#e22b35] hover:bg-[#e22b35] text-[#ffffff]"
-                  }`}
-                >
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-              <div
-                ref={trackRef}
-                className="flex items-stretch gap-4 transition-transform duration-500 ease-out"
-                style={{
-                  transform: `translateX(-${translateX}px)`,
-                }}
-              >
-                {CARDS.map((card, idx) => {
-                  const isActive = idx === activeIndex;
-                  const Icon = card.icon;
-
-                  return (
-                    <div
-                      key={card.title}
-                      onClick={() => selectCard(idx)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          selectCard(idx);
-                        }
-                      }}
-                      className={`group relative w-[280px] sm:w-[300px] h-[390px] shrink-0 rounded-[16px] border backdrop-blur-xl transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between p-5 ${
-                        isLight
-                          ? isActive
-                            ? "bg-white border-black/15 shadow-[0_16px_44px_rgba(15,23,42,0.1)]"
-                            : "bg-white/85 border-black/10 hover:border-[#e22b35]/60 shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
-                          : isActive
-                            ? "bg-[#191D24]/75 border-white/25"
-                            : "bg-[#14171C]/60 border-white/15 hover:border-[#e22b35]/60"
-                      }`}
-                    >
-                      {/* Subtle Bottom-Up Hover Gradient */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, rgba(16,17,20,0) 35%, rgba(226,43,53,0.22) 75%, rgba(226,43,53,0.55) 100%)",
-                        }}
-                      />
-
-                      {/* All Cards Always Display Their Top Image Banner, Icon Badge, Overlay Title & Copy */}
-                      <div className="relative z-10 flex flex-col gap-5">
-                        <div className="theme-keep-dark relative h-[160px] w-full rounded-[12px] overflow-hidden bg-[#1D2432]">
-                          <img
-                            src={card.image}
-                            alt={card.title}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-0 bg-gradient-to-t from-[#0D1117]/85 via-[#0D1117]/35 to-transparent"
-                          />
-                          {/* Top-Left Cutout Icon Badge */}
-                          <div className="absolute top-0 left-0 bg-[#15161A] pr-3 pb-3 rounded-br-[12px]">
-                            <span className="w-8 h-8 rounded-[6px] border border-[#374151] bg-[#101114] flex items-center justify-center text-[#ffffff]">
-                              <Icon className="w-4 h-4" strokeWidth={1.5} />
-                            </span>
-                          </div>
-                          {/* Overlay Photo Headline */}
-                          <p className="absolute bottom-3.5 left-4 right-4 text-[16px] font-semibold leading-tight text-[#ffffff] whitespace-pre-line">
-                            {card.overlayTitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="relative z-10 flex flex-col gap-3 pt-4">
-                        <span className="w-5 h-[1px] bg-[#525866]" />
-                        <p className="text-[12.5px] leading-[1.55] text-[#c6cccd]">
-                          {card.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Bottom Progress Dashes */}
-              <div className="flex items-center justify-end pt-2">
-                <div className="flex items-center gap-2">
-                  {CARDS.map((card, idx) => (
-                    <button
-                      key={card.title}
-                      type="button"
-                      onClick={() => selectCard(idx)}
-                      aria-label={`Go to ${card.title}`}
-                      className={`h-[2px] transition-all cursor-pointer ${
-                        idx === activeIndex
-                          ? "w-10 bg-[#e22b35]"
-                          : "w-4 bg-[#374151] hover:bg-[#525866]"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-        {/* Bottom Seamless Fade */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
-          style={{
-            background: isLight
-              ? "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)"
-              : "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)",
-          }}
-        />
+
+        {/* 4.45-Card Carousel Viewport (4 Full Cards + Peeking Blurred 5th Card) */}
+        <div className="relative overflow-hidden">
+          <div
+            className="flex gap-6 [--card-w:100%] sm:[--card-w:calc((100%-24px)/2)] lg:[--card-w:calc((100%-96px)/4.45)] [--step:calc(var(--card-w)+24px)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: `translateX(calc(-${startIndex} * var(--step)))`,
+            }}
+          >
+            {CARDS.map((card, idx) => {
+              const isPeekingRight = idx >= startIndex + visibleCount;
+
+              return (
+                <Link
+                  key={card.title}
+                  href={card.href}
+                  className={`group shrink-0 w-[var(--card-w)] rounded-[18px] border overflow-hidden flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 ${
+                    isPeekingRight
+                      ? "lg:blur-[1.5px] lg:opacity-85 lg:pointer-events-none"
+                      : ""
+                  } ${
+                    isLight
+                      ? "bg-[#FFFFFF] border-black/10 shadow-[0_8px_28px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_40px_rgba(15,23,42,0.12)] hover:border-[#e22b35]/40"
+                      : "bg-[#111318] border-white/10 shadow-[0_14px_36px_rgba(0,0,0,0.45)] hover:border-[#e22b35]/50"
+                  }`}
+                >
+                  {/* Top Clean Photo */}
+                  <div className="relative h-[190px] w-full overflow-hidden bg-[#181B22]">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  </div>
+
+                  {/* Bottom Content Panel: Title + Summary + Pill CTA */}
+                  <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                    <div>
+                      <span className="inline-block text-[10.5px] font-mono uppercase tracking-[0.16em] text-[#e22b35] mb-1.5">
+                        {card.category}
+                      </span>
+                      <h3
+                        className={`text-[18px] font-bold leading-[1.25] tracking-[-0.015em] ${
+                          isLight ? "text-[#111318]" : "text-[#ffffff]"
+                        }`}
+                      >
+                        {card.title}
+                      </h3>
+                      <p
+                        className={`mt-2 text-[13px] leading-[1.6] ${
+                          isLight ? "text-[#4B5563]" : "text-[#9CA3AF]"
+                        }`}
+                      >
+                        {card.description}
+                      </p>
+                    </div>
+
+                    {/* Bottom Pill CTA */}
+                    <div>
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium transition-colors duration-300 ${
+                          isLight
+                            ? "bg-[#F3F4F6] text-[#111318] group-hover:bg-[#e22b35] group-hover:text-[#ffffff]"
+                            : "bg-white/[0.08] text-[#ffffff] border border-white/10 group-hover:bg-[#e22b35] group-hover:border-[#e22b35]"
+                        }`}
+                      >
+                        {card.cta}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Right-Edge Subtle Blur & Fade Hint When More Cards Are Available */}
+          {startIndex < maxStart && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden lg:block absolute inset-y-0 right-0 w-[110px] z-20 backdrop-blur-[1.5px]"
+              style={{
+                background: isLight
+                  ? "linear-gradient(90deg, rgba(247,246,242,0) 0%, rgba(247,246,242,0.42) 70%, rgba(247,246,242,0.75) 100%)"
+                  : "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(5,6,9,0.42) 70%, rgba(5,6,9,0.75) 100%)",
+                maskImage: "linear-gradient(to left, black 35%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to left, black 35%, transparent 100%)",
+              }}
+            />
+          )}
+        </div>
       </div>
     </section>
   );
