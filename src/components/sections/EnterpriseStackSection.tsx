@@ -126,7 +126,7 @@ export function EnterpriseStackSection() {
       />
 
       {/* Sticky Full-Screen Stage */}
-      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-center gap-6 lg:gap-8 overflow-hidden pt-24 pb-14 lg:pt-[108px] lg:pb-8">
+      <div className="lg:sticky lg:top-0 lg:h-screen w-full flex flex-col justify-start gap-6 lg:gap-4 overflow-hidden pt-24 pb-14 lg:pt-[148px] lg:pb-8">
         {/* Background Layer 1: Obsidian-to-Midnight-Slate Cyber Gradient (Bridges Hero & Ecosystem Products) */}
         <div
           aria-hidden="true"
@@ -223,7 +223,7 @@ export function EnterpriseStackSection() {
           }}
         />
 
-        <div className="relative z-10 w-full flex items-center justify-center">
+        <div className="relative z-10 w-full flex items-center justify-center lg:my-auto">
           {/* Left: Stationary Clock Dial With Big Glowing MST Triangle Rotating Clockwise Toward 01 -> 04 */}
           <div className="hidden lg:flex items-center lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2 w-[310px] xl:w-[340px] h-[540px] z-30">
             <div className="absolute -left-[200px] xl:-left-[180px] top-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full border border-white/15">
@@ -406,39 +406,36 @@ export function EnterpriseStackSection() {
             </div>
           </div>
 
-          {/* Right: Full-Height Half-Circle Photo Frame Sweeping Along Right Edge */}
-          <div className="hidden lg:flex items-center lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-1/2 w-[310px] xl:w-[360px] h-screen z-10 pointer-events-none">
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[780px] h-[780px] xl:w-[880px] xl:h-[880px] rounded-full overflow-hidden border border-white/20 bg-[#14171C]/70 backdrop-blur-xl shadow-[0_0_90px_rgba(226,43,53,0.28)]">
-              {ITEMS.map((item, idx) => {
-                const isActive = idx === activeIndex;
+        </div>
 
-                return (
-                  <div
-                    key={item.num}
-                    className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isActive
-                        ? "opacity-100 scale-100"
-                        : "opacity-0 scale-105 pointer-events-none"
-                    }`}
-                  >
-                    {/* Keep Artwork Framed Inside the Visible Right-Edge Half-Circle */}
-                    <div className="relative h-full w-[360px] xl:w-[440px]">
-                      <img
-                        src={item.image}
-                        alt={item.imageCaption}
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#090A10]/85 via-transparent to-[#090A10]/15"
-                    />
-                  </div>
-                );
-              })}
-            </div>
+        {/* Right Corner: Large Unclipped Illustration Anchored Flush to Viewport Bottom-Right */}
+        <div className="hidden lg:block lg:absolute lg:right-0 lg:bottom-0 w-[350px] xl:w-[415px] 2xl:w-[490px] h-[440px] xl:h-[520px] 2xl:h-[615px] z-[5] pointer-events-none">
+          {ITEMS.map((item, idx) => {
+            const isActive = idx === activeIndex;
 
-          </div>
+            return (
+              <div
+                key={item.num}
+                className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? "opacity-100 translate-y-0 scale-100"
+                    : "opacity-0 translate-y-3 scale-[0.98] pointer-events-none"
+                }`}
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(to right, transparent 0%, black 10%, black 100%)",
+                  maskImage:
+                    "linear-gradient(to right, transparent 0%, black 10%, black 100%)",
+                }}
+              >
+                <img
+                  src={item.image}
+                  alt={item.imageCaption}
+                  className="w-full h-full object-contain object-right-bottom mix-blend-lighten"
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
