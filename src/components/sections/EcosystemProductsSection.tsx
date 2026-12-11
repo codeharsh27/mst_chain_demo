@@ -197,7 +197,7 @@ export function EcosystemProductsSection() {
     >
       {/* Shared Stage Container (Smooth Fade Out Into Next Section) */}
       <div
-        className={`w-full relative overflow-hidden flex flex-col justify-between pt-20 pb-12 sm:pt-24 sm:pb-14 lg:pt-[88px] lg:pb-14 will-change-[opacity,transform] ${
+        className={`w-full relative overflow-hidden flex flex-col justify-start pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-[112px] lg:pb-12 will-change-[opacity,transform] ${
           isViewAllOpen
             ? "min-h-[760px]"
             : "lg:sticky lg:top-0 lg:h-screen min-h-[660px]"
@@ -265,7 +265,7 @@ export function EcosystemProductsSection() {
 
         {/* Unified Stage: Left Text Slowly Disappears, Single Set of 6 Cards FLIP-Morphs to 3x2 Grid */}
         <div
-          className={`relative z-10 editorial-container w-full my-auto ${
+          className={`relative z-10 editorial-container w-full mt-6 lg:mt-8 ${
             isViewAllOpen
               ? "mt-8"
               : "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center"
@@ -317,9 +317,6 @@ export function EcosystemProductsSection() {
                           : "opacity-0 translate-y-4 transition-all duration-300 ease-out pointer-events-none"
                     }`}
                   >
-                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#e22b35]">
-                      {product.num} — {product.tag}
-                    </span>
                     <h3 className="text-[36px] sm:text-[46px] lg:text-[52px] font-black leading-[1.02] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
                       {product.name}
                     </h3>

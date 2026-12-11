@@ -141,7 +141,7 @@ export function ResourceHubSection() {
     <section
       ref={sectionRef}
       aria-label="MST Resource Hub"
-      className="relative z-[35] w-full bg-[#000000] py-14 lg:py-16 overflow-x-clip"
+      className="relative z-[35] w-full bg-[#000000] pt-24 pb-14 lg:pt-28 lg:pb-16 overflow-x-clip"
     >
       {/* Feathered Top Curtain Edge */}
       <div

@@ -365,8 +365,8 @@ export function IndustriesSection() {
         }}
       />
 
-      {/* Sticky Full-Screen Desktop Stage */}
-      <div className="lg:sticky lg:top-0 lg:h-screen relative w-full min-h-screen flex flex-col justify-center py-16 lg:py-8 overflow-hidden">
+      {/* Sticky Full-Screen Desktop Stage (lg:pt-[118px] gives clean breathing room below navbar) */}
+      <div className="lg:sticky lg:top-0 lg:h-screen relative w-full min-h-screen flex flex-col justify-start pt-28 pb-12 lg:pt-[120px] lg:pb-8 overflow-hidden">
         {/* Inner Top Edge Seamless Fade */}
         <div
           aria-hidden="true"
@@ -405,12 +405,83 @@ export function IndustriesSection() {
           className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay bg-film-grain"
         />
 
-        <div className="relative z-10 editorial-container flex flex-col gap-6">
+        {/* Architectural Perspective Grid & Flank Structural Illustration */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 88% 80% at 50% 55%, black 35%, transparent 90%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 88% 80% at 50% 55%, black 35%, transparent 90%)",
+          }}
+        >
+          <svg
+            viewBox="0 0 1440 820"
+            className="w-full h-full object-cover opacity-80"
+            fill="none"
+          >
+            {/* Subtle Architectural Perspective Lines Converging Behind the Card */}
+            <g stroke="rgba(255, 255, 255, 0.06)" strokeWidth="1">
+              <line x1="0" y1="740" x2="540" y2="340" />
+              <line x1="220" y1="820" x2="600" y2="340" />
+              <line x1="1440" y1="740" x2="900" y2="340" />
+              <line x1="1220" y1="820" x2="840" y2="340" />
+              <line x1="0" y1="540" x2="1440" y2="540" strokeDasharray="4 10" />
+              <line x1="0" y1="680" x2="1440" y2="680" />
+            </g>
+
+            {/* Crimson Industry Rail Accents Along Left & Right Flanks */}
+            <path
+              d="M70 250 V610 L130 670"
+              stroke="rgba(226, 43, 53, 0.28)"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M1370 250 V610 L1310 670"
+              stroke="rgba(226, 43, 53, 0.28)"
+              strokeWidth="1.2"
+            />
+
+            {/* Left & Right Flank Isometric Structural Diamonds */}
+            {[
+              { x: 70, y: 250, active: true },
+              { x: 70, y: 450, active: false },
+              { x: 1370, y: 250, active: true },
+              { x: 1370, y: 450, active: false },
+            ].map((node, idx) => (
+              <g key={idx} transform={`translate(${node.x}, ${node.y})`}>
+                <polygon
+                  points="0,-12 12,0 0,12 -12,0"
+                  fill={
+                    node.active
+                      ? "rgba(226, 43, 53, 0.22)"
+                      : "rgba(255, 255, 255, 0.06)"
+                  }
+                  stroke={
+                    node.active
+                      ? "rgba(226, 43, 53, 0.65)"
+                      : "rgba(255, 255, 255, 0.25)"
+                  }
+                  strokeWidth="1.2"
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="2.5"
+                  fill={node.active ? "#e22b35" : "rgba(255,255,255,0.5)"}
+                />
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        <div className="relative z-10 editorial-container flex flex-col gap-3">
           {/* Fast Left-to-Right Faded Reveal Header */}
           <div className="flex flex-col items-center text-center">
             <h2
               aria-label="Technology put to work, across industries."
-              className="text-[32px] sm:text-[42px] lg:text-[48px] font-black uppercase leading-[1.06] tracking-[-0.025em] max-w-4xl transition-[clip-path,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="text-[32px] sm:text-[40px] lg:text-[44px] font-black uppercase leading-[1.05] tracking-[-0.025em] max-w-4xl transition-[clip-path,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 clipPath: inView ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)",
                 opacity: inView ? 1 : 0,
@@ -422,7 +493,7 @@ export function IndustriesSection() {
             </h2>
 
             <p
-              className={`mt-4 text-[14px] sm:text-[15px] leading-[1.65] text-[#9AA3A6] max-w-3xl transition-all duration-500 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`mt-2.5 text-[13.5px] sm:text-[14.5px] leading-[1.55] text-[#9AA3A6] max-w-3xl transition-all duration-500 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 inView
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4 pointer-events-none"
@@ -442,7 +513,7 @@ export function IndustriesSection() {
           <div
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className="max-w-5xl mx-auto w-full will-change-transform origin-center"
+            className="max-w-4xl mx-auto w-full will-change-transform origin-center"
             style={{
               transform: `scale(${0.5 + scrollProgress * 0.5})`,
               opacity: 0.55 + scrollProgress * 0.45,
@@ -456,10 +527,10 @@ export function IndustriesSection() {
               }`}
               style={{ perspective: "1800px" }}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[380px] lg:min-h-[410px]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[290px] lg:min-h-[305px]">
                 {/* Left Glass Notebook Page: Editorial Content + < > Page Controls */}
                 <div
-                  className={`relative p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r backdrop-blur-xl ${
+                  className={`relative p-6 sm:p-7 lg:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r backdrop-blur-xl ${
                     isLight
                       ? "border-black/10 bg-white/80"
                       : "border-white/15 bg-white/[0.03]"
@@ -522,7 +593,7 @@ export function IndustriesSection() {
 
                 {/* Right Glass Notebook Page: 3D Folding Pages Around Center Spine */}
                 <div
-                  className="relative min-h-[300px] lg:min-h-[450px] bg-[#0B0C10]/60 overflow-hidden"
+                  className="relative min-h-[300px] lg:min-h-[360px] bg-[#0B0C10]/60 overflow-hidden"
                   style={{ transformStyle: "preserve-3d" }}
                 >
                   {INDUSTRY_ROWS.map((row, idx) => {

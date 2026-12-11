@@ -357,22 +357,15 @@ export function Header() {
   useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
-      const prevY = lastScrollYRef.current;
 
-      if (currentY <= 24) {
+      // Reset to Hero header when back at the Hero top; otherwise stay sticky as the curved pill across all sections
+      if (currentY <= 40) {
         setScrolled(false);
         setHidden(false);
       } else {
         setScrolled(true);
-        if (currentY > prevY + 2) {
-          setHidden(true);
-          setOpenMenu(null);
-        } else if (currentY < prevY - 2) {
-          setHidden(false);
-        }
+        setHidden(false);
       }
-
-      lastScrollYRef.current = currentY;
     };
 
     onScroll();
